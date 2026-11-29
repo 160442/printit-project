@@ -6,33 +6,24 @@ import { useCountdown } from '@/shared/hooks/useCountdown'
 import { useTranslation } from '@/shared/hooks/useTranslation'
 import { env } from '@/shared/lib/env'
 import { MOCK_OTP_CODE } from '../api/auth.mock'
+import { useVerifyEmail } from '../hooks/useVerifyEmail'
 import { OtpInput } from './OtpInput'
 
-const OTP_LENGTH = 5
-const RESEND_SECONDS = 30
-
+const OTP_LENGTH = 6
+const RESEND_SECONDS = 60
 const emptyDigits = () => Array<string>(OTP_LENGTH).fill('')
 
-interface OtpFormProps {
+interface OtpVerificationFormProps {
   email: string
-  isLoading: boolean
-  error: string | null
-  onVerify: (otp: string) => void
-  onResend: () => Promise<boolean>
+  /** Called once the email is verified. */
+  onVerified: () => void
   onBack: () => void
-  onClearError: () => void
 }
 
-export function OtpForm({
-  email,
-  isLoading,
-  error,
-  onVerify,
-  onResend,
-  onBack,
-  onClearError,
-}: OtpFormProps) {
+/** Step shown after registration (or an unverified login) to confirm the email. */
+export function OtpVerificationForm({ email, onVerified, onBack }: OtpVerificationFormProps) {
   const { t } = useTranslation()
+  const { isLoading, error, clearError, verify, resend } = useVerifyEmail(email)
   const [digits, setDigits] = useState(emptyDigits)
   const [localError, setLocalError] = useState<string | null>(null)
   const [wasResent, setWasResent] = useState(false)
@@ -44,21 +35,21 @@ export function OtpForm({
     setDigits(next)
     setLocalError(null)
     setWasResent(false)
-    onClearError()
+    clearError()
   }
 
-  const handleSubmit = (event: FormEvent) => {
+  const handleSubmit = async (event: FormEvent) => {
     event.preventDefault()
     const code = digits.join('')
     if (code.length !== OTP_LENGTH) {
       setLocalError(t.auth.validation.otpRequired)
       return
     }
-    onVerify(code)
+    if (await verify(code)) onVerified()
   }
 
   const handleResend = async () => {
-    if (await onResend()) {
+    if (await resend()) {
       restart()
       setDigits(emptyDigits())
       setWasResent(true)
@@ -75,7 +66,7 @@ export function OtpForm({
           <h2 className="text-base font-bold">{t.auth.otp.title}</h2>
           <p className="mt-0.5 text-xs text-muted-foreground">
             {t.auth.otp.subtitle}{' '}
-            <span dir="ltr" className="inline-block font-semibold text-highlight">
+            <span dir="ltr" className="inline-block break-all font-semibold text-highlight">
               {email}
             </span>
           </p>

@@ -1,31 +1,34 @@
 export interface AuthUser {
   id: string
-  name: string
+  fullName: string
   email: string
+  phone: string
+  role: 'CUSTOMER' | 'ADMIN'
+  isVerified: boolean
+  createdAt: string
 }
 
-export type OtpMode = 'login' | 'register'
-
-/** What the user submits on the login / register form. */
-export type OtpRequest =
-  | { mode: 'login'; email: string; password: string }
-  | { mode: 'register'; name: string; email: string; password: string }
-
-/** A pending verification: the code was sent, waiting for the user to enter it. */
-export interface OtpChallenge {
-  mode: OtpMode
+export interface LoginInput {
   email: string
-  name?: string
+  password: string
 }
 
-export interface AuthResponse {
-  user: AuthUser
-  token: string
+export interface RegisterInput {
+  fullName: string
+  email: string
+  phone: string
+  password: string
 }
 
 /** Contract implemented by both the HTTP client and the local mock. */
 export interface AuthApi {
-  requestOtp: (request: OtpRequest) => Promise<OtpChallenge>
-  resendOtp: (challenge: OtpChallenge) => Promise<void>
-  verifyOtp: (challenge: OtpChallenge, otp: string) => Promise<AuthResponse>
+  /** Creates an unverified account and emails a 6-digit code. No session yet. */
+  register: (input: RegisterInput) => Promise<AuthUser>
+  verifyEmail: (email: string, otp: string) => Promise<void>
+  resendOtp: (email: string) => Promise<void>
+  /** Starts the session (cookie). Fails with 403 EMAIL_NOT_VERIFIED if needed. */
+  login: (input: LoginInput) => Promise<AuthUser>
+  logout: () => Promise<void>
+  /** Current session user; 401 when signed out. */
+  getMe: () => Promise<AuthUser>
 }

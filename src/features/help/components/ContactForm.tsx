@@ -8,7 +8,7 @@ import { Input } from '@/shared/components/ui/input'
 import { Select } from '@/shared/components/ui/select'
 import { Textarea } from '@/shared/components/ui/textarea'
 import { useTranslation } from '@/shared/hooks/useTranslation'
-import { getApiErrorMessage } from '@/shared/lib/apiError'
+import { resolveApiError } from '@/shared/lib/apiError'
 import { submitHelpRequest } from '../api/help.api'
 import { createHelpRequestSchema, type HelpRequestValues } from '../schemas/help.schema'
 import { HELP_TOPICS } from '../types/help.types'
@@ -42,7 +42,12 @@ export function ContactForm() {
       setReference(receipt.reference)
       reset()
     } catch (error) {
-      setServerError(getApiErrorMessage(error, form.genericError))
+      setServerError(
+        resolveApiError(error, {
+          tooManyRequests: t.errors.tooManyRequests,
+          fallback: form.genericError,
+        }),
+      )
     }
   }
 

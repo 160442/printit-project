@@ -54,7 +54,11 @@ export function OtpInput({ value, onChange, label }: OtpInputProps) {
 
   return (
     // Digits always read left-to-right, whatever the page direction.
-    <div dir="ltr" className="grid grid-cols-5 gap-2.5 sm:gap-3">
+    <div
+      dir="ltr"
+      className="grid gap-2 sm:gap-3"
+      style={{ gridTemplateColumns: `repeat(${length}, minmax(0, 1fr))` }}
+    >
       {value.map((digit, index) => (
         <input
           key={index}
@@ -79,7 +83,7 @@ export function OtpInput({ value, onChange, label }: OtpInputProps) {
             event.preventDefault()
             fillFrom(0, event.clipboardData.getData('text'))
           }}
-          className={cn(fieldClassName, 'h-12 text-center text-xl font-bold tabular-nums sm:h-14')}
+          className={cn(fieldClassName, 'h-12 px-0 text-center text-xl font-bold tabular-nums sm:h-14')}
         />
       ))}
     </div>

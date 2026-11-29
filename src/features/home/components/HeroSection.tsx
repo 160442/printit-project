@@ -15,7 +15,7 @@ const PrinterHeroViewport = lazy(() =>
 
 export function HeroSection() {
   const { t } = useTranslation()
-  const isAuthenticated = useAuthStore((state) => state.isAuthenticated)
+  const isAuthenticated = useAuthStore((state) => state.user !== null)
   const { hero } = t.home
 
   const primaryCta = isAuthenticated

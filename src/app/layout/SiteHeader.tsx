@@ -6,7 +6,7 @@ import { Button } from '@/shared/components/ui/button'
 import { buttonVariants } from '@/shared/components/ui/buttonVariants'
 import { useTranslation } from '@/shared/hooks/useTranslation'
 import { cn } from '@/shared/lib/utils'
-import { useAuthStore } from '@/features/auth'
+import { useAuthStore, useLogout } from '@/features/auth'
 import { BrandLogo } from '@/shared/components/layout/BrandLogo'
 import { Container } from '@/shared/components/layout/Container'
 import { HeaderControls } from '@/shared/components/layout/HeaderControls'
@@ -21,7 +21,8 @@ function navLinkClass({ isActive }: { isActive: boolean }) {
 export function SiteHeader() {
   const { t } = useTranslation()
   const user = useAuthStore((state) => state.user)
-  const logout = useAuthStore((state) => state.logout)
+  const isInitializing = useAuthStore((state) => state.isInitializing)
+  const logout = useLogout()
   const [menuOpen, setMenuOpen] = useState(false)
 
   const closeMenu = () => setMenuOpen(false)
@@ -57,10 +58,10 @@ export function SiteHeader() {
           <HeaderControls />
 
           <div className="hidden items-center gap-2 md:flex">
-            {user ? (
+            {isInitializing ? null : user ? (
               <>
                 <span className="max-w-32 truncate text-xs font-semibold">
-                  {user.name}
+                  {user.fullName}
                 </span>
                 <Button
                   variant="outline"
@@ -109,10 +110,10 @@ export function SiteHeader() {
             <nav className="flex flex-col">{navItems}</nav>
 
             <div className="flex items-center gap-2 border-t pt-4">
-              {user ? (
+              {isInitializing ? null : user ? (
                 <>
                   <span className="flex-1 truncate text-sm font-semibold">
-                    {t.nav.welcome} {user.name}
+                    {t.nav.welcome} {user.fullName}
                   </span>
                   <Button variant="outline" size="sm" onClick={logout}>
                     {t.nav.logout}

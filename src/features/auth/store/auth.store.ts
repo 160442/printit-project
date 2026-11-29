@@ -1,31 +1,27 @@
 import { create } from 'zustand'
-import { persist } from 'zustand/middleware'
-import { configureApiClient } from '@/shared/lib/axios'
+import { setUnauthorizedHandler } from '@/shared/lib/axios'
 import type { AuthUser } from '../types/auth.types'
 
 interface AuthState {
   user: AuthUser | null
-  token: string | null
-  isAuthenticated: boolean
-  setAuth: (user: AuthUser, token: string) => void
-  logout: () => void
+  /** True until the first /auth/me check finishes (avoids a guest-UI flash). */
+  isInitializing: boolean
+  setUser: (user: AuthUser) => void
+  clearUser: () => void
+  finishInitializing: () => void
 }
 
-export const useAuthStore = create<AuthState>()(
-  persist(
-    (set) => ({
-      user: null,
-      token: null,
-      isAuthenticated: false,
-      setAuth: (user, token) => set({ user, token, isAuthenticated: true }),
-      logout: () => set({ user: null, token: null, isAuthenticated: false }),
-    }),
-    { name: 'printit-auth' },
-  ),
-)
+/**
+ * The session lives in a server cookie, so nothing is persisted here:
+ * on startup `useSessionRestore` asks the API who the user is.
+ */
+export const useAuthStore = create<AuthState>()((set) => ({
+  user: null,
+  isInitializing: true,
+  setUser: (user) => set({ user }),
+  clearUser: () => set({ user: null }),
+  finishInitializing: () => set({ isInitializing: false }),
+}))
 
-// Let the shared HTTP client read the token and sign the user out on 401.
-configureApiClient({
-  getToken: () => useAuthStore.getState().token,
-  onUnauthorized: () => useAuthStore.getState().logout(),
-})
+// Any 401 means the session ended: drop the user.
+setUnauthorizedHandler(() => useAuthStore.getState().clearUser())

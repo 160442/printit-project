@@ -1,22 +1,31 @@
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Link } from 'react-router'
-import { ROUTES } from '@/shared/lib/routes'
+import { Link, useLocation } from 'react-router'
 import { FormField } from '@/shared/components/form/FormField'
 import { PasswordInput } from '@/shared/components/form/PasswordInput'
 import { Alert } from '@/shared/components/ui/alert'
 import { Button } from '@/shared/components/ui/button'
 import { Input } from '@/shared/components/ui/input'
 import { useTranslation } from '@/shared/hooks/useTranslation'
-import { useAuthFlow } from '../hooks/useAuthFlow'
+import { ROUTES } from '@/shared/lib/routes'
+import { useLogin } from '../hooks/useLogin'
 import { createLoginSchema, type LoginValues } from '../schemas/auth.schema'
-import { OtpForm } from './OtpVerificationForm'
+import { OtpVerificationForm } from './OtpVerificationForm'
+
+/** Set by the register page after the email was verified. */
+interface LoginLocationState {
+  verifiedEmail?: string
+}
 
 export function LoginForm() {
   const { t } = useTranslation()
+  const location = useLocation()
+  const verifiedFromRegister = (location.state as LoginLocationState | null)?.verifiedEmail
+
   const schema = useMemo(() => createLoginSchema(t.auth.validation), [t])
-  const flow = useAuthFlow()
+  const { login, isLoading, error, unverifiedEmail, cancelVerification } = useLogin()
+  const [justVerified, setJustVerified] = useState(Boolean(verifiedFromRegister))
 
   const {
     register,
@@ -24,30 +33,26 @@ export function LoginForm() {
     formState: { errors },
   } = useForm<LoginValues>({
     resolver: zodResolver(schema),
-    defaultValues: { email: '', password: '' },
+    defaultValues: { email: verifiedFromRegister ?? '', password: '' },
   })
 
-  if (flow.challenge) {
+  if (unverifiedEmail) {
     return (
-      <OtpForm
-        email={flow.challenge.email}
-        isLoading={flow.isLoading}
-        error={flow.error}
-        onVerify={flow.verifyOtp}
-        onResend={flow.resendOtp}
-        onBack={flow.cancelChallenge}
-        onClearError={flow.clearError}
+      <OtpVerificationForm
+        email={unverifiedEmail}
+        onVerified={() => {
+          cancelVerification()
+          setJustVerified(true)
+        }}
+        onBack={cancelVerification}
       />
     )
   }
 
   return (
-    <form
-      onSubmit={handleSubmit((values) => flow.requestOtp({ mode: 'login', ...values }))}
-      className="space-y-4"
-      noValidate
-    >
-      {flow.error && <Alert variant="error">{flow.error}</Alert>}
+    <form onSubmit={handleSubmit(login)} className="space-y-4" noValidate>
+      {justVerified && !error && <Alert variant="success">{t.auth.login.verifiedNotice}</Alert>}
+      {error && <Alert variant="error">{error}</Alert>}
 
       <FormField label={t.auth.fields.email} htmlFor="login-email" error={errors.email?.message}>
         <Input
@@ -75,8 +80,8 @@ export function LoginForm() {
         />
       </FormField>
 
-      <Button type="submit" size="lg" className="w-full" disabled={flow.isLoading}>
-        {flow.isLoading ? t.auth.login.submitting : t.auth.login.submit}
+      <Button type="submit" size="lg" className="w-full" disabled={isLoading}>
+        {isLoading ? t.auth.login.submitting : t.auth.login.submit}
       </Button>
 
       <p className="pt-2 text-center text-xs text-muted-foreground">

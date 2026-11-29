@@ -11,6 +11,7 @@ export async function submitHelpRequest(
     return { reference: `HR-${crypto.randomUUID().slice(0, 6).toUpperCase()}` }
   }
 
+  // NOTE: this endpoint is not in the current OpenAPI contract (v1.4) yet.
   const { data } = await apiClient.post<HelpRequestReceipt>('/help/requests', payload)
   return data
 }

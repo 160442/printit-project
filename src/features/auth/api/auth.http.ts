@@ -1,39 +1,42 @@
-import axios from 'axios'
 import { apiClient } from '@/shared/lib/axios'
-import type { AuthApi, AuthResponse } from '../types/auth.types'
-import { InvalidOtpError } from './auth.errors'
+import type { AuthApi, AuthUser } from '../types/auth.types'
+
+/** Auth endpoints answer `{ user }`; accept a bare user object too. */
+type UserPayload = AuthUser | { user: AuthUser }
+
+function extractUser(payload: UserPayload): AuthUser {
+  return 'user' in payload ? payload.user : payload
+}
 
 export const authHttp: AuthApi = {
-  async requestOtp(request) {
-    if (request.mode === 'login') {
-      const { email, password } = request
-      await apiClient.post('/auth/login/request-otp', { email, password })
-      return { mode: 'login', email }
-    }
-
-    const { name, email, password } = request
-    await apiClient.post('/auth/register/request-otp', { name, email, password })
-    return { mode: 'register', email, name }
+  async register(input) {
+    // The backend DTO requires `role`; public sign-ups are always CUSTOMER.
+    const { data } = await apiClient.post<UserPayload>('/auth/register', {
+      ...input,
+      role: 'CUSTOMER',
+    })
+    return extractUser(data)
   },
 
-  async resendOtp({ email, mode }) {
-    await apiClient.post('/auth/resend-otp', { email, mode })
+  async verifyEmail(email, otp) {
+    await apiClient.post('/auth/verify-otp', { email, otpCode: otp })
   },
 
-  async verifyOtp({ email, name, mode }, otp) {
-    try {
-      const { data } = await apiClient.post<AuthResponse>('/auth/verify-otp', {
-        email,
-        name,
-        mode,
-        otp,
-      })
-      return data
-    } catch (error) {
-      if (axios.isAxiosError(error) && error.response?.status === 400) {
-        throw new InvalidOtpError()
-      }
-      throw error
-    }
+  async resendOtp(email) {
+    await apiClient.post('/auth/resend-otp', { email })
+  },
+
+  async login(input) {
+    const { data } = await apiClient.post<UserPayload>('/auth/login', input)
+    return extractUser(data)
+  },
+
+  async logout() {
+    await apiClient.post('/auth/logout')
+  },
+
+  async getMe() {
+    const { data } = await apiClient.get<UserPayload>('/auth/me')
+    return extractUser(data)
   },
 }

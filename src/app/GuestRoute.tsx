@@ -4,6 +4,9 @@ import { ROUTES } from '@/shared/lib/routes'
 
 /** Login / register are only for signed-out users. */
 export function GuestRoute() {
-  const isAuthenticated = useAuthStore((state) => state.isAuthenticated)
-  return isAuthenticated ? <Navigate to={ROUTES.home} replace /> : <Outlet />
+  const user = useAuthStore((state) => state.user)
+  const isInitializing = useAuthStore((state) => state.isInitializing)
+
+  if (isInitializing) return null
+  return user ? <Navigate to={ROUTES.home} replace /> : <Outlet />
 }
