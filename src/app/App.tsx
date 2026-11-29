@@ -1,14 +1,13 @@
-
-import '../styles/App.css'
+import { ErrorBoundary } from './ErrorBoundary'
 import { AppProviders } from './providers'
 import { AppRouter } from './router'
 
-function App() {
+export function App() {
   return (
-    <AppProviders>
-      <AppRouter />
-    </AppProviders>
+    <ErrorBoundary>
+      <AppProviders>
+        <AppRouter />
+      </AppProviders>
+    </ErrorBoundary>
   )
 }
-
-export default App
