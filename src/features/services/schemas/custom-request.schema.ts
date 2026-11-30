@@ -1,27 +1,12 @@
-import type { RequestAttachment } from "../types/custom-request.types";
+
 import { z } from "zod";
+import type { RequestAttachment } from "../types/custom-request.types";
 
-const MAX_FILE_SIZE = 10 * 1024 * 1024;
+import { measurementsSchema } from "./measurements.schema";
+import { photoSchema } from "./photo.schema";
 
-const allowedImageTypes = ["image/jpeg", "image/png", "image/webp"];
-
-// Measurements
-export const measurementsSchema = z
-  .object({
-    lengthMm: z.number().positive().max(2000).optional(),
-    widthMm: z.number().positive().max(2000).optional(),
-    heightMm: z.number().positive().max(2000).optional(),
-    thicknessMm: z.number().positive().max(2000).optional(),
-    holeDiameterMm: z.number().positive().max(2000).optional(),
-    notes: z.string().max(1000).optional(),
-  })
-  .strict();
-
-// Image validation
-export const photoSchema = z
-  .file()
-  .mime(allowedImageTypes)
-  .max(MAX_FILE_SIZE, "Maximum image size is 10 MB");
+// Re-export shared schemas to preserve existing imports
+export { measurementsSchema, photoSchema };
 
 // Create custom request
 export const createCustomRequestSchema = z.object({
@@ -52,6 +37,7 @@ export const resubmitCustomRequestSchema = z.object({
     .optional(),
 });
 
+// Validate resubmission attachments
 export function createResubmitCustomRequestSchema(
   currentAttachments: RequestAttachment[],
 ) {
@@ -62,7 +48,6 @@ export function createResubmitCustomRequestSchema(
   return resubmitCustomRequestSchema.superRefine((data, ctx) => {
     const removeIds = data.removeAttachmentIds ?? [];
 
-    // Ensure removed attachments belong to the current request
     removeIds.forEach((id, index) => {
       if (!currentAttachmentIds.has(id)) {
         ctx.addIssue({

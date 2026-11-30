@@ -1,10 +1,9 @@
+
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 
-import {
-  createCustomRequestSchema,
-  type CreateCustomRequestFormValues,
-} from "../schemas/custom-request.schema";
+import { customRequestFlowSchema, type CustomRequestFlowFormValues } from "../schemas/custom-request-flow.schema";
+import { mapCustomRequestFlowToInput } from "../utils/custom-request.mapper";
 
 import { useCreateCustomRequest } from "./use-custom-requests";
 import type { CustomRequestType } from "../types/custom-request.types";
@@ -12,20 +11,35 @@ import type { CustomRequestType } from "../types/custom-request.types";
 export function useCustomRequestForm(type: CustomRequestType) {
   const createRequest = useCreateCustomRequest();
 
-  const form = useForm<CreateCustomRequestFormValues>({
-    resolver: zodResolver(createCustomRequestSchema),
+  const form = useForm<CustomRequestFlowFormValues>({
+    resolver: zodResolver(customRequestFlowSchema),
     defaultValues: {
       type,
       title: "",
       description: "",
       quantity: 1,
-      measurements: {},
       photos: [],
+
+      deviceBrand: "",
+      deviceModel: "",
+
+      measurements: {},
+      needsMeasurementHelp: false,
+
+      usageContext: "",
+      usageConditions: [],
+
+      materialPreference: "NO_PREFERENCE",
+      materialOther: "",
+      colorPreference: "",
     },
   });
 
   const onSubmit = form.handleSubmit(async (values) => {
-    await createRequest.mutateAsync(values);
+    const requestInput = mapCustomRequestFlowToInput(values);
+
+    await createRequest.mutateAsync(requestInput);
+
     form.reset();
   });
 
