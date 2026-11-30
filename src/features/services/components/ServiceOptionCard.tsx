@@ -5,6 +5,7 @@ import { buttonVariants } from '@/shared/components/ui/buttonVariants'
 import { Card } from '@/shared/components/ui/card'
 import { cn } from '@/shared/lib/utils'
 import type { ServiceOption } from '../constants/service-options'
+import { useServicesTranslation } from '../hooks/use-services-translation'
 
 interface ServiceOptionCardProps {
   option: ServiceOption
@@ -17,7 +18,9 @@ interface ServiceOptionCardProps {
  * interactive element).
  */
 export function ServiceOptionCard({ option, className }: ServiceOptionCardProps) {
-  const { type, path, title, description, cta, icon: Icon } = option
+  const { t } = useServicesTranslation()
+  const { type, path, icon: Icon } = option
+  const { title, description, cta } = t.options[type]
   const titleId = useId()
   const descriptionId = useId()
 
