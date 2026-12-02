@@ -4,10 +4,14 @@ import { useTranslation } from '@/shared/hooks/useTranslation'
 import { mountPrinterScene } from '../three/printerScene'
 import type { PrinterSceneController } from '../types/simulator.types'
 
-/** Interactive 3D printer: drag to orbit, with a reset button once moved. */
+/**
+ * Interactive 3D printer: drag to orbit, with a reset button once moved.
+ * It has no card of its own: it fills its parent and sits straight on the page
+ * background, and the camera is fitted so the whole printer is always visible.
+ */
 export function PrinterHeroViewport() {
   const { t } = useTranslation()
-  const { viewport } = t.home.hero
+  const { viewport, visualCaption, visualPrecision } = t.home.hero
 
   const mountRef = useRef<HTMLDivElement>(null)
   const controllerRef = useRef<PrinterSceneController | null>(null)
@@ -28,8 +32,14 @@ export function PrinterHeroViewport() {
   }, [])
 
   return (
-    <div className="relative h-95 w-full overflow-hidden rounded-2xl border bg-linear-to-b from-card via-background to-muted select-none sm:h-115 lg:h-130">
+    <div className="relative size-full select-none">
       <div ref={mountRef} className="absolute inset-0" />
+
+      {!hasOrbited && !contextLost && (
+        <p className="pointer-events-none absolute inset-x-0 bottom-0 text-center text-xs text-muted-foreground">
+          {visualCaption} · <span className="font-bold text-highlight">{visualPrecision}</span>
+        </p>
+      )}
 
       {hasOrbited && (
         <button
@@ -44,7 +54,7 @@ export function PrinterHeroViewport() {
       )}
 
       {contextLost && (
-        <div className="absolute inset-0 flex flex-col items-center justify-center bg-background/95 p-6 text-center">
+        <div className="absolute inset-0 flex flex-col items-center justify-center rounded-2xl bg-background/95 p-6 text-center">
           <p className="text-base font-bold">{viewport.recoverTitle}</p>
           <p className="mt-1 text-xs text-muted-foreground">{viewport.recoverHint}</p>
         </div>

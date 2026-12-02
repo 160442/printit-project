@@ -716,6 +716,11 @@ export function mountPrinterScene(
 
   const PRINT_CYCLE = 12; // 12s smooth progressive printing cycle
 
+  // World units that must stay visible. The printer is ~3.5 tall; the rest is
+  // room for the camera tilt (up to ~0.7 rad when dragged) and perspective.
+  const FIT_HEIGHT = 4.8;
+const FIT_WIDTH = 3.8;
+
   const animateScene = (elapsed: number, dt: number) => {
     // Smooth figure-8 / perimeter extrusion path over the part
     const cyclePos = (elapsed % PRINT_CYCLE) / PRINT_CYCLE;
@@ -782,9 +787,14 @@ export function mountPrinterScene(
     const gentleFloat = Math.sin(elapsed * 0.28) * 0.09;
     const az = BASE_AZ + gentleFloat + orbitAzSmoothed;
     const el = clamp(BASE_EL + orbitElSmoothed, 0.06, 0.95);
-    const aspectScale = clamp(1.12 / Math.max(camera.aspect, 0.65), 1, 1.42);
-    const dist = 8.4 * aspectScale;
-    const targetY = 1.42;
+    // Fit the whole printer (feet to spool, plus tilt and the gentle float) into
+    // the frame: pick the distance from whichever of height / width is tighter.
+    const tanHalfFov = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+    const dist = Math.max(
+      FIT_HEIGHT / (2 * tanHalfFov),
+      FIT_WIDTH / (2 * tanHalfFov * camera.aspect)
+    );
+    const targetY = 1.75;
 
     camera.position.set(
       Math.sin(az) * Math.cos(el) * dist,

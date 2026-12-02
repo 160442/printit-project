@@ -61,7 +61,13 @@
   --highlight: #ffcc09;
   --brand: #2f1747;
 }
+html[lang="en"] body {
+  font-family: 'Rubik', sans-serif;
+}
 
+html[lang="ar"] body {
+  font-family: 'IBM Plex Sans Arabic', sans-serif;
+}
 @theme inline {
   --font-heading: var(--font-sans);
   --font-sans: 'Geist Variable', 'IBM Plex Sans Arabic', system-ui, sans-serif;
@@ -149,7 +155,7 @@
 
 @keyframes logo-drop {
   from {
-    transform: translateY(-170px);
+    transform: translateY(-250px);
   }
   to {
     transform: translateY(0);
@@ -165,5 +171,70 @@
 
   .logo-animated .logo-drop {
     animation: logo-drop 0.43s cubic-bezier(0.333, 0, 0, 1) 0.47s backwards;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+ * Home page
+ * ------------------------------------------------------------------------- */
+
+/* Brand pattern behind the whole page; sections scroll over it. */
+/* @layer components {
+  .home-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: -10;
+    pointer-events: none;
+    background: url('/patterns/pattern-light.svg') center / cover no-repeat;
+  }
+
+  .dark .home-backdrop {
+    background-image: url('/patterns/pattern-purple.svg');
+    opacity: 0.4;
+  }
+} */
+
+/* Scroll reveal: the block floats up, overshoots a little, then settles. */
+@keyframes reveal-float {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 44px, 0) scale(0.97);
+  }
+  55% {
+    opacity: 1;
+    transform: translate3d(0, -7px, 0) scale(1.004);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes soft-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .reveal {
+    opacity: 0;
+    transform: translate3d(0, 44px, 0) scale(0.97);
+  }
+
+  .reveal[data-revealed='true'] {
+    animation: reveal-float 0.9s cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms) both;
+  }
+
+  .hero-badge {
+    animation: soft-bob 5s ease-in-out infinite;
+  }
+
+  .gift-float {
+    animation: soft-bob 6s ease-in-out infinite;
   }
 }

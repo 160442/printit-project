@@ -1,11 +1,22 @@
-import { CtaBanner, HeroSection, StepsSection, TrustBar } from '@/features/home'
+import {
+  CtaBanner,
+  FeaturedPartsSection,
+  HeroSection,
+  HomeBackdrop,
+  ServicesSection,
+  SolutionsSection,
+  StepsSection,
+} from '@/features/home'
 
 export function HomePage() {
   return (
     <>
+      <HomeBackdrop />
       <HeroSection />
-      <TrustBar />
+      <ServicesSection />
+      <SolutionsSection />
       <StepsSection />
+      <FeaturedPartsSection />
       <CtaBanner />
     </>
   )

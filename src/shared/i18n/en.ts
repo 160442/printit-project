@@ -33,15 +33,16 @@ export const en: Dictionary = {
     closeMenu: 'Close menu',
   },
   home: {
+    loading: 'Loading...',
     hero: {
+      badge: 'From your imagination to creation',
       line1: 'A part is missing?',
       line2: 'Your things’ life',
       line3: 'is not over.',
-      desc: 'Instead of throwing away a whole device over one broken piece, we 3D-print the part with engineering-grade precision so your things work again.',
-      ctaRegister: 'Create your account',
-      ctaHelp: 'Need help?',
-      ctaSteps: 'How it works',
-      tags: ['Precise design', 'Durable print', 'Ready to fit'],
+      desc: 'From an idea in your head to a part in your hand, we turn your ideas and fixes into reality with 3D printing.',
+      ctaCustom: 'Order a custom part',
+      ctaLibrary: 'Parts library',
+      note: 'No need to know 3D design, just tell us what you want and we take care of the rest.',
       visualCaption: 'Drag to rotate the printer',
       visualPrecision: '0.1 mm precision',
       viewport: {
@@ -50,39 +51,148 @@ export const en: Dictionary = {
         recoverHint: 'Reload the page if the view does not appear',
       },
     },
+    services: {
+      title: 'What we offer',
+      all: 'All services',
+      items: [
+        {
+          id: 'ideas',
+          title: 'Your idea, in 3D',
+          desc: 'From a sketch on paper to a model you can hold and refine.',
+        },
+        {
+          id: 'gifts',
+          title: 'Gifts that look like their owners',
+          desc: 'Boxes, names and characters with details you choose yourself.',
+        },
+        {
+          id: 'spare',
+          title: 'Spare parts, a new life',
+          desc: 'Broken handle? Lost knob? We design the replacement so you keep the item.',
+        },
+      ],
+    },
+    solutions: {
+      title: 'Smart solutions for every missing part or bold idea',
+      subtitle: 'Every service is designed with care for your home, professional and creative needs.',
+      items: [
+        {
+          id: 'repair',
+          tag: 'The sustainable choice',
+          title: 'Repairing devices and missing parts',
+          desc: 'Broken washing-machine handle? Lost fan knob? Don’t buy a new appliance. We make the exact replacement in 3D, in tough durable materials.',
+          footer: 'Save money and effort',
+        },
+        {
+          id: 'gifts',
+          tag: 'Unforgettable gifts',
+          title: 'Custom gift boxes',
+          desc: 'Sculpted characters, graduation and birthday gifts designed to reflect their owner.',
+          footer: 'Design your gift',
+        },
+        {
+          id: 'custom',
+          tag: 'For students and makers',
+          title: 'Design a part for me',
+          desc: 'Got an idea or a simple sketch? We turn it into a model you can hold, fast.',
+          footer: 'From idea to reality',
+        },
+        {
+          id: 'rare',
+          tag: 'For labs and workshops',
+          title: 'Rare spare parts and prosthetics',
+          desc: 'Manufacturing precision that supports workshops, technicians and prosthetic centres, to reliable quality standards.',
+          footer: 'Your trusted technical partner',
+        },
+      ],
+    },
+    steps: {
+      title: 'Simpler than you imagine.',
+      items: [
+        {
+          id: 'photo',
+          title: 'Photograph your part or idea',
+          desc: 'Clear photos from a few angles, even if it’s just a sketch on paper.',
+        },
+        {
+          id: 'measure',
+          title: 'Let’s get the measurements',
+          desc: 'Our measuring assistant walks you through it step by step.',
+        },
+        {
+          id: 'review',
+          title: 'Pick the details and review',
+          desc: 'Material, colour and a first estimate before we start.',
+        },
+        {
+          id: 'deliver',
+          title: 'We print it... and it’s yours',
+          desc: 'After your final approval, production starts and then delivery.',
+        },
+      ],
+    },
+    parts: {
+      title: 'Small things, big difference.',
+      subtitle: 'Designed to be useful, printed to look like you.',
+      all: 'Parts library',
+      details: 'View details',
+      addToCart: 'Add to cart',
+      adding: 'Adding...',
+      added: 'Added to cart',
+      addFailed: 'Could not add',
+      items: [
+        { id: 'gear', category: 'Spare parts', title: 'A gear... with a second chance' },
+        { id: 'pencil-cup', category: 'Office', title: 'Pencil holder in your colour' },
+        { id: 'handle', category: 'Spare parts', title: 'A handle... with a second chance' },
+        { id: 'vase', category: 'Decor', title: 'Ribbed vase' },
+        { id: 'bracket', category: 'Spare parts', title: 'A bracket... to your size' },
+        { id: 'gift', category: 'Gifts', title: 'Custom gift box' },
+      ],
+    },
     trust: [
       { title: 'Built to last', desc: 'Durable engineering materials' },
       { title: 'Exact sizing', desc: 'Precision down to 0.1 mm' },
       { title: 'Checked before printing', desc: 'Free engineering review' },
       { title: 'Made to order', desc: 'Designed around your need' },
     ],
-    steps: {
-      title: 'Three steps to your part',
-      subtitle: 'From a photo to a part that is ready to fit',
-      items: [
-        {
-          title: 'Photograph the part',
-          desc: 'Send us a photo of the broken part or its dimensions, plus the device name.',
-        },
-        {
-          title: 'We model it',
-          desc: 'Our team turns your photo into a print-ready 3D model.',
-        },
-        {
-          title: 'Receive it ready',
-          desc: 'We print it in a material suited to its use and deliver it to your door.',
-        },
-      ],
-    },
     banner: {
-      title: 'Can’t find what you need?',
-      desc: 'Tell us about the part you need and we will guide you to the next step.',
-      cta: 'Contact support',
+      line1: 'A small thing,',
+      line2: 'a big meaning.',
+      desc: 'A name, a memory, a personality that speaks... we gather the details that mean something to them in one box.',
+      cta: 'Parts library',
     },
   },
-  footer: {
-    tagline: 'Missing a part? Print it instead of buying a new device.',
-    rights: 'All rights reserved',
+   footer: {
+    brandTitle: 'From your imagination to creation.',
+    brandDesc: 'A second chance for every part, and a start for every idea.',
+    slogan: 'From You, To You',
+    groups: [
+      {
+        title: 'Discover Print it',
+        links: [
+          { label: 'Our services', route: 'solutions' },
+          { label: 'Ready-made products', route: 'library' },
+          { label: 'Gift world', route: 'library' },
+          { label: 'How it works', route: 'howItWorks' },
+        ],
+      },
+      {
+        title: 'Let us help',
+        links: [
+          { label: 'Order a custom part', route: 'help' },
+          { label: 'Track your orders', route: 'help' },
+          { label: 'FAQ and contact', route: 'help' },
+          { label: 'Our story', route: 'home' },
+        ],
+      },
+    ],
+    contact: {
+      title: 'Stay in touch',
+      desc: 'Contact details and official social accounts will be added at launch.',
+      cta: 'Tell us your idea',
+    },
+    copyright: 'From your imagination to creation',
+    demo: 'Interactive demo · no payments or real production orders',
   },
   auth: {
     backToHome: 'Back to home',

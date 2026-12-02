@@ -1,10 +1,11 @@
 import { lazy, Suspense } from 'react'
+import { Box } from 'lucide-react'
 import { Link } from 'react-router'
 import { ROUTES } from '@/shared/lib/routes'
 import { Container } from '@/shared/components/layout/Container'
 import { buttonVariants } from '@/shared/components/ui/buttonVariants'
 import { useTranslation } from '@/shared/hooks/useTranslation'
-import { useAuthStore } from '@/features/auth'
+import { Reveal } from './Reveal'
 
 // three.js is heavy: load it in its own chunk so the hero text appears instantly.
 const PrinterHeroViewport = lazy(() =>
@@ -15,61 +16,55 @@ const PrinterHeroViewport = lazy(() =>
 
 export function HeroSection() {
   const { t } = useTranslation()
-  const isAuthenticated = useAuthStore((state) => state.user !== null)
   const { hero } = t.home
 
-  const primaryCta = isAuthenticated
-    ? { to: ROUTES.help, label: hero.ctaHelp }
-    : { to: ROUTES.register, label: hero.ctaRegister }
-
   return (
-    <Container className="grid items-center gap-10 py-12 lg:grid-cols-12 lg:gap-12 lg:py-16">
-      <div className="space-y-6 lg:col-span-5">
-        <h1 className="text-balance text-4xl font-extrabold leading-tight sm:text-5xl">
-          {hero.line1}
-          <br />
-          {hero.line2}
-          <br />
-          <span className="text-highlight">{hero.line3}</span>
-        </h1>
+    <section>
+      {/* On large screens the hero is exactly one screen tall (minus the 4rem
+          header), so the whole printer is visible without scrolling. */}
+      <Container className="grid items-center gap-4 py-8 lg:h-[calc(100svh-4rem)] lg:max-h-184 lg:min-h-136 lg:grid-cols-12 lg:gap-10 lg:py-6">
+        <Reveal className="space-y-6 lg:col-span-5">
+          <h1 className="text-balance text-4xl font-extrabold leading-tight sm:text-5xl">
+            {hero.line1}
+            <br />
+            {hero.line2} <span className="text-highlight">{hero.line3}</span>
+          </h1>
 
-        <p className="max-w-md text-base leading-relaxed text-muted-foreground">
-          {hero.desc}
-        </p>
+          <p className="max-w-md text-base leading-relaxed text-muted-foreground">{hero.desc}</p>
 
-        <div className="flex flex-wrap items-center gap-3">
-          <Link to={primaryCta.to} className={buttonVariants({ size: 'lg' })}>
-            {primaryCta.label}
-          </Link>
-          <Link
-            to={ROUTES.howItWorks}
-            className={buttonVariants({ variant: 'outline', size: 'lg' })}
-          >
-            {hero.ctaSteps}
-          </Link>
-        </div>
+          <div className="flex flex-wrap items-center gap-3">
+            <Link to={ROUTES.help} className={buttonVariants({ size: 'lg' })}>
+              {hero.ctaCustom}
+            </Link>
+            <Link to={ROUTES.library} className={buttonVariants({ variant: 'outline', size: 'lg' })}>
+              {hero.ctaLibrary}
+            </Link>
+          </div>
 
-        <ul className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
-          {hero.tags.map((tag, index) => (
-            <li key={tag} className="flex items-center gap-3">
-              {index > 0 && <span aria-hidden="true">·</span>}
-              {tag}
-            </li>
-          ))}
-        </ul>
-      </div>
+          <p className="flex items-center gap-2 text-xs text-muted-foreground">
+            <Box className="size-4 shrink-0 text-highlight" aria-hidden="true" />
+            {hero.note}
+          </p>
+        </Reveal>
 
-      <div className="space-y-2.5 lg:col-span-7">
-        <Suspense
-          fallback={<div className="h-95 rounded-2xl border bg-card sm:h-115 lg:h-130" />}
-        >
-          <PrinterHeroViewport />
-        </Suspense>
-        <div className="flex items-center justify-between px-1 text-xs text-muted-foreground">
-          <span className="font-semibold text-foreground">{hero.visualCaption}</span>
-          <span className="font-bold tabular-nums text-highlight">{hero.visualPrecision}</span>
-        </div>
-      </div>
-    </Container>
+        <Reveal delay={160} className="relative h-88 sm:h-112 lg:col-span-7 lg:h-full">
+          <Suspense fallback={<div className="size-full" />}>
+            <PrinterHeroViewport />
+          </Suspense>
+
+          <div className="pointer-events-none absolute end-0 top-2 z-10 sm:top-6 lg:end-4">
+            <div className="hero-badge relative -rotate-12">
+              <span className="block w-28 rounded-2xl bg-brand px-4 py-3 text-center text-xs font-bold leading-snug text-brand-foreground shadow-lg">
+                {hero.badge}
+              </span>
+              <span
+                aria-hidden="true"
+                className="absolute -end-1.5 -top-1.5 size-3.5 rounded-full bg-primary ring-2 ring-background"
+              />
+            </div>
+          </div>
+        </Reveal>
+      </Container>
+    </section>
   )
 }

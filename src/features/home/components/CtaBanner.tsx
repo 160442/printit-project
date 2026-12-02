@@ -1,25 +1,42 @@
 import { Link } from 'react-router'
-import { ROUTES } from '@/shared/lib/routes'
 import { Container } from '@/shared/components/layout/Container'
 import { buttonVariants } from '@/shared/components/ui/buttonVariants'
 import { useTranslation } from '@/shared/hooks/useTranslation'
+import { ROUTES } from '@/shared/lib/routes'
+import { Reveal } from './Reveal'
 
+/** "شي صغير، ومعناه كتير كبير.": the gift banner before the footer. */
 export function CtaBanner() {
   const { t } = useTranslation()
   const { banner } = t.home
 
   return (
-    <section className="py-14">
+    <section className="pb-16 sm:pb-24">
       <Container>
-        <div className="surface-brand flex flex-col items-start justify-between gap-6 rounded-2xl border px-6 py-8 sm:px-10 md:flex-row md:items-center">
-          <div className="space-y-1.5">
-            <h2 className="text-xl font-extrabold sm:text-2xl">{banner.title}</h2>
-            <p className="text-sm text-muted-foreground">{banner.desc}</p>
+        <Reveal>
+          <div className="relative flex flex-col-reverse items-center justify-between gap-6 overflow-hidden rounded-3xl border bg-muted/80 px-6 py-10 sm:px-12 md:flex-row md:py-12">
+            <div className="space-y-4 text-center md:text-start">
+              <h2 className="text-3xl font-extrabold leading-snug sm:text-4xl">
+                {banner.line1}
+                <br />
+                {banner.line2}
+              </h2>
+              <p className="max-w-md text-sm leading-relaxed text-muted-foreground">
+                {banner.desc}
+              </p>
+              <Link to={ROUTES.library} className={buttonVariants({ variant: 'outline' })}>
+                {banner.cta}
+              </Link>
+            </div>
+
+            <img
+              src="/images/home/gift.svg"
+              alt=""
+              loading="lazy"
+              className="gift-float h-52 w-auto drop-shadow-2xl sm:h-64"
+            />
           </div>
-          <Link to={ROUTES.help} className={buttonVariants({ size: 'lg' })}>
-            {banner.cta}
-          </Link>
-        </div>
+        </Reveal>
       </Container>
     </section>
   )
