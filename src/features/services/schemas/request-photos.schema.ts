@@ -1,69 +1,41 @@
 import { z } from 'zod'
 
 /**
- * Rules of the request photos. The backend accepts 1–5 photos per request
- * (10 MiB each), so front + installation + additional must stay within 5.
+ * Rules of the request photos, mirroring the backend (`request-photo.ts`):
+ * 1–5 photos per request, JPEG / PNG / WebP, non-empty, at most 10 MiB each.
+ * The backend additionally checks the file signature and decoded pixel count;
+ * those cannot be verified reliably in the browser and stay server-side.
  */
 export const REQUEST_PHOTO_RULES = {
-  maxFileSizeBytes: 10 * 1024 * 1024,
   maxFileSizeMb: 10,
-  acceptedMimeTypes: ['image/jpeg', 'image/png'],
-  acceptAttribute: 'image/jpeg,image/png',
-  maxTotalPhotos: 5,
-  maxAdditionalPhotos: 3,
+  maxFileSizeBytes: 10 * 1024 * 1024,
+  minPhotos: 1,
+  maxPhotos: 5,
+  acceptedMimeTypes: ['image/jpeg', 'image/png', 'image/webp'],
+  acceptAttribute: 'image/jpeg,image/png,image/webp',
 } as const
 
-export type PhotoRejection = 'type' | 'size'
+export type PhotoRejection = 'type' | 'size' | 'empty'
 
 /** Application-level check; the input's `accept` attribute is not enough. */
 export function validateRequestPhoto(file: File): PhotoRejection | null {
   const accepted: readonly string[] = REQUEST_PHOTO_RULES.acceptedMimeTypes
   if (!accepted.includes(file.type)) return 'type'
+  if (file.size === 0) return 'empty'
   if (file.size > REQUEST_PHOTO_RULES.maxFileSizeBytes) return 'size'
   return null
 }
 
-export interface RequestPhotosMessages {
-  partNameMin: string
-  partNameMax: string
-  manufacturerModelMax: string
-  frontRequired: string
-  installationRequired: string
-  invalidImage: string
-  additionalMax: string
-}
-
-/** Built from translated messages so errors follow the active language. */
-export function createRequestPhotosSchema(messages: RequestPhotosMessages) {
-  const requiredImage = (requiredMessage: string) =>
-    z
-      .custom<File | null>((value) => value === null || value instanceof File)
-      .refine((file) => file !== null, { error: requiredMessage })
-      .refine((file) => file === null || validateRequestPhoto(file) === null, {
-        error: messages.invalidImage,
-      })
-
-  return z.object({
-    partName: z
-      .string()
-      .trim()
-      .min(3, messages.partNameMin)
-      .max(180, messages.partNameMax),
-    manufacturerModel: z
-      .string()
-      .trim()
-      .max(120, messages.manufacturerModelMax)
-      .optional(),
-    frontImage: requiredImage(messages.frontRequired),
-    installationImage: requiredImage(messages.installationRequired),
-    additionalImages: z
-      .array(
-        z
-          .custom<File>((value) => value instanceof File)
-          .refine((file) => validateRequestPhoto(file) === null, {
-            error: messages.invalidImage,
-          }),
-      )
-      .max(REQUEST_PHOTO_RULES.maxAdditionalPhotos, messages.additionalMax),
-  })
-}
+/** Validation schema of the photos step (messages in Arabic). */
+export const requestPhotosSchema = z.object({
+  images: z
+    .array(
+      z
+        .custom<File>((value) => value instanceof File)
+        .refine((file) => validateRequestPhoto(file) === null, {
+          error: `الصورة غير صالحة. المسموح JPG أو PNG أو WebP حتى ${REQUEST_PHOTO_RULES.maxFileSizeMb} ميغابايت.`,
+        }),
+    )
+    .min(REQUEST_PHOTO_RULES.minPhotos, 'أضف صورة واحدة على الأقل للمتابعة.')
+    .max(REQUEST_PHOTO_RULES.maxPhotos, 'عدد الصور يتجاوز الحد المسموح.'),
+})

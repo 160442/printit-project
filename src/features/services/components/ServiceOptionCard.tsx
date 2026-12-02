@@ -1,60 +1,66 @@
 import { useId } from 'react'
-import { ArrowLeft } from 'lucide-react'
-import { Link } from 'react-router'
-import { buttonVariants } from '@/shared/components/ui/buttonVariants'
-import { Card } from '@/shared/components/ui/card'
 import { cn } from '@/shared/lib/utils'
 import type { ServiceOption } from '../constants/service-options'
-import { useServicesTranslation } from '../hooks/use-services-translation'
 
 interface ServiceOptionCardProps {
   option: ServiceOption
+  /** Shared `name` of the radio group the card belongs to. */
+  name: string
+  selected: boolean
+  onSelect: (type: ServiceOption['type']) => void
   className?: string
 }
 
 /**
- * One entry point of the Services page. The whole card is a single link to
- * the option's flow, so the call-to-action below is visual only (no nested
- * interactive element).
+ * One selectable request type (Figma 451:4028: 600×240, 1px border, 4px radius,
+ * 24px padding). A visually hidden native radio gives keyboard support and
+ * mutual exclusion; the selected state is a thick brand border + yellow ring.
  */
-export function ServiceOptionCard({ option, className }: ServiceOptionCardProps) {
-  const { t } = useServicesTranslation()
-  const { type, path, icon: Icon } = option
-  const { title, description, cta } = t.options[type]
-  const titleId = useId()
+export function ServiceOptionCard({
+  option,
+  name,
+  selected,
+  onSelect,
+  className,
+}: ServiceOptionCardProps) {
+  const { type, icon, title, description } = option
   const descriptionId = useId()
 
   return (
-    <Link
-      to={path}
+    <label
       data-request-type={type}
-      aria-labelledby={titleId}
-      aria-describedby={descriptionId}
+      data-selected={selected}
       className={cn(
-        'group block rounded-2xl outline-none',
-        'focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background',
+        'flex h-60 cursor-pointer flex-col justify-center gap-2 rounded-sm border bg-white p-6 text-start transition-colors',
+        selected
+          ? 'border-2 border-brand p-[23px] ring-4 ring-primary/60'
+          : 'border-[#a49ea9] hover:border-brand',
+        'has-focus-visible:ring-2 has-focus-visible:ring-ring has-focus-visible:ring-offset-2 has-focus-visible:ring-offset-background',
         className,
       )}
     >
-      <Card className="flex h-full flex-col gap-6 p-6 transition-colors group-hover:border-highlight sm:p-8">
-        <span className="flex size-14 items-center justify-center rounded-2xl bg-brand text-primary">
-          <Icon className="size-7" aria-hidden="true" />
-        </span>
+      <input
+        type="radio"
+        name={name}
+        value={type}
+        checked={selected}
+        onChange={() => onSelect(type)}
+        aria-describedby={descriptionId}
+        className="sr-only"
+      />
 
-        <div className="flex-1 space-y-2">
-          <h2 id={titleId} className="text-xl font-extrabold sm:text-2xl">
-            {title}
-          </h2>
-          <p id={descriptionId} className="text-pretty text-muted-foreground">
-            {description}
-          </p>
-        </div>
+      <img
+        src={icon.src}
+        width={icon.width}
+        height={icon.height}
+        alt=""
+        aria-hidden="true"
+      />
 
-        <span className={cn(buttonVariants({ size: 'lg' }), 'w-full sm:w-fit')}>
-          {cta}
-          <ArrowLeft className="rtl:rotate-0 ltr:rotate-180" aria-hidden="true" />
-        </span>
-      </Card>
-    </Link>
+      <span className="block text-[27px] leading-[1.45] font-bold">{title}</span>
+      <span id={descriptionId} className="block text-[19px] leading-[1.45] font-medium">
+        {description}
+      </span>
+    </label>
   )
 }

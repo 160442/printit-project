@@ -3,16 +3,48 @@
 @import "shadcn/tailwind.css";
 @import "@fontsource-variable/geist";
 
-@custom-variant dark (&:is(.dark *));
+/* DIN Next LT Arabic is a licensed font: put the files in public/fonts/ */
+@font-face {
+  font-family: 'DIN Next LT Arabic';
+  font-weight: 300;
+  font-style: normal;
+  font-display: swap;
+  src: local('DIN Next LT Arabic Light'),
+    url('/fonts/DINNextLTArabic-Light.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'DIN Next LT Arabic';
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  src: local('DIN Next LT Arabic Regular'),
+    url('/fonts/DINNextLTArabic-Regular.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'DIN Next LT Arabic';
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+  src: local('DIN Next LT Arabic Medium'),
+    url('/fonts/DINNextLTArabic-Medium.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'DIN Next LT Arabic';
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+  src: local('DIN Next LT Arabic Bold'),
+    url('/fonts/DINNextLTArabic-Bold.woff2') format('woff2');
+}
 
 /* ---------------------------------------------------------------------------
  * Design tokens
  * Brand: purple #3b1d55 + yellow #ffcc09 (see the Print it logo).
  * Components use the semantic names below (bg-card, text-muted-foreground…)
- * so light / dark mode never needs per-component overrides.
+ * so components never need per-component color overrides.
  * ------------------------------------------------------------------------- */
 :root {
-  --background: #f2f4fa;
+  --background: #ffffff;
   --foreground: #3b1d55;
   --card: #ffffff;
   --card-foreground: #3b1d55;
@@ -34,37 +66,16 @@
   /* Accent used for links and small highlights (yellow is unreadable on light) */
   --highlight: #3b1d55;
 
-  /* Always-purple surfaces: auth panel, help form, hero visual, trust bar */
+  /* Always-purple surfaces */
   --brand: #3b1d55;
   --brand-foreground: #f2f4fa;
 
   --radius: 0.75rem;
 }
 
-.dark {
-  --background: #140920;
-  --foreground: #f2f4fa;
-  --card: #211033;
-  --card-foreground: #f2f4fa;
-  --muted: #2b1642;
-  --muted-foreground: #c2b6d4;
-  --border: #3a2154;
-  --input: #3d2259;
-  --field: #190b28;
-  --field-foreground: #f2f4fa;
-
-  --secondary: #2b1642;
-  --secondary-foreground: #f2f4fa;
-  --destructive: #fca5a5;
-  --success: #6ee7b7;
-
-  --highlight: #ffcc09;
-  --brand: #2f1747;
-}
-
 @theme inline {
   --font-heading: var(--font-sans);
-  --font-sans: 'Geist Variable', 'IBM Plex Sans Arabic', system-ui, sans-serif;
+  --font-sans: 'DIN Next LT Arabic', 'IBM Plex Sans Arabic', 'Geist Variable', system-ui, sans-serif;
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -109,61 +120,15 @@
     @apply bg-background text-foreground antialiased;
   }
 
-  /* Keep anchored sections clear of the sticky header */
-  [id] {
-    scroll-margin-top: 5rem;
-  }
-}
-
-@layer components {
-  /* A purple surface that re-maps the tokens, so inputs, text and alerts placed
-   * on it need no special-casing. */
-  .surface-brand {
-    background-color: var(--brand);
-    color: var(--brand-foreground);
-    --foreground: var(--brand-foreground);
-    --card-foreground: var(--brand-foreground);
-    --muted-foreground: #d5c9e6;
-    --border: #55307a;
-    --input: #ffffff;
-    --field: #ffffff;
-    --field-foreground: #3b1d55;
-    --highlight: #ffcc09;
-    --destructive: #fca5a5;
-    --success: #6ee7b7;
-  }
-}
-
-/* ---------------------------------------------------------------------------
- * Logo intro (from the brand Lottie: 30 fps, letters 0-15 f, "it" 14-27 f).
- * Plays once; disabled for users who prefer reduced motion.
- * ------------------------------------------------------------------------- */
-@keyframes logo-pop {
-  from {
-    transform: scale(0);
-  }
-  to {
-    transform: scale(1);
-  }
-}
-
-@keyframes logo-drop {
-  from {
-    transform: translateY(-170px);
-  }
-  to {
-    transform: translateY(0);
-  }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .logo-animated .logo-pop {
-    transform-box: fill-box;
-    transform-origin: center;
-    animation: logo-pop 0.5s cubic-bezier(0.333, 0, 0.082, 1) backwards;
-  }
-
-  .logo-animated .logo-drop {
-    animation: logo-drop 0.43s cubic-bezier(0.333, 0, 0, 1) 0.47s backwards;
+  /* Page-wide pattern: pattern-20 1.svg at 5% opacity over the #fff page.
+   * Fixed + non-interactive so it covers every page without blocking clicks. */
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    pointer-events: none;
+    background: url('/assets/pattern.svg') center / cover no-repeat;
+    opacity: 0.05;
   }
 }

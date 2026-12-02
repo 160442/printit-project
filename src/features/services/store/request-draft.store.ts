@@ -1,4 +1,5 @@
 import { create } from 'zustand'
+import { DEFAULT_REQUEST_SPECIFICATIONS } from '../constants/request-specifications'
 import type { RequestStepId } from '../constants/request-steps'
 import type { CustomRequestType } from '../types/custom-request.types'
 import type { RequestPhotosData } from '../types/request-draft.types'
@@ -8,19 +9,10 @@ import {
   type RequestMeasurementsDraft,
 } from '../utils/request-measurements.utils'
 
-const emptyPhotos = (): RequestPhotosData => ({
-  partName: '',
-  manufacturerModel: '',
-  frontImage: null,
-  installationImage: null,
-  additionalImages: [],
-})
+const emptyPhotos = (): RequestPhotosData => ({ images: [] })
 
 const emptySpecifications = (): RequestSpecificationsValues => ({
-  usageContext: '',
-  usageConditions: [],
-  colorPreference: undefined,
-  quantity: 1,
+  ...DEFAULT_REQUEST_SPECIFICATIONS,
 })
 
 interface RequestDraftState {
@@ -29,12 +21,16 @@ interface RequestDraftState {
   photos: RequestPhotosData
   measurements: RequestMeasurementsDraft
   specifications: RequestSpecificationsValues
+  /** Local reference of the saved demo summary; set when the flow completes. */
+  reference: string | null
   /** Opens a draft; keeps the current one when the type did not change. */
   startRequest: (type: CustomRequestType) => void
   updatePhotos: (patch: Partial<RequestPhotosData>) => void
   updateMeasurements: (next: RequestMeasurementsDraft) => void
   updateSpecifications: (patch: Partial<RequestSpecificationsValues>) => void
   goToStep: (step: RequestStepId) => void
+  /** Marks the flow as completed and shows the success stage. */
+  completeRequest: (reference: string) => void
   resetDraft: () => void
 }
 
@@ -49,6 +45,7 @@ export const useRequestDraftStore = create<RequestDraftState>()((set) => ({
   photos: emptyPhotos(),
   measurements: INITIAL_MEASUREMENTS_DRAFT,
   specifications: emptySpecifications(),
+  reference: null,
 
   startRequest: (type) =>
     set((state) =>
@@ -60,6 +57,7 @@ export const useRequestDraftStore = create<RequestDraftState>()((set) => ({
             photos: emptyPhotos(),
             measurements: INITIAL_MEASUREMENTS_DRAFT,
             specifications: emptySpecifications(),
+            reference: null,
           },
     ),
 
@@ -73,6 +71,8 @@ export const useRequestDraftStore = create<RequestDraftState>()((set) => ({
 
   goToStep: (step) => set({ step }),
 
+  completeRequest: (reference) => set({ step: 'success', reference }),
+
   resetDraft: () =>
     set({
       type: null,
@@ -80,5 +80,6 @@ export const useRequestDraftStore = create<RequestDraftState>()((set) => ({
       photos: emptyPhotos(),
       measurements: INITIAL_MEASUREMENTS_DRAFT,
       specifications: emptySpecifications(),
+      reference: null,
     }),
 }))

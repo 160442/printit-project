@@ -1,16 +1,10 @@
 import { Outlet } from 'react-router'
-import { SiteFooter } from './SiteFooter'
-import { SiteHeader } from './SiteHeader'
 
-/** Header + page + footer, used by the public pages. */
+/** Bare page wrapper (no header / footer). */
 export function SiteLayout() {
   return (
-    <div className="flex min-h-screen flex-col">
-      <SiteHeader />
-      <main className="flex-1">
-        <Outlet />
-      </main>
-      <SiteFooter />
-    </div>
+    <main className="min-h-screen">
+      <Outlet />
+    </main>
   )
 }

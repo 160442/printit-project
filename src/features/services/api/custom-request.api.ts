@@ -1,5 +1,5 @@
 import type { PaginatedResponse } from "../types/pagination.types";
-import { apiClient } from "@/shared/lib/axios";
+import { apiClient } from "@/api/client";
 import type {
   CustomRequest,
   CreateCustomRequestInput,

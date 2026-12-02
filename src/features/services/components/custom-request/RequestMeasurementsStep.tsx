@@ -1,216 +1,207 @@
-import { Button } from "@/shared/components/ui/button";
-import { buttonVariants } from "@/shared/components/ui/buttonVariants";
-import { cn } from "@/shared/lib/utils";
-import { useState } from "react";
+import { useId, useState } from 'react'
+import { ChevronDownIcon } from '@/shared/components/icons/ChevronDownIcon'
+import { Card } from '@/shared/components/ui/card'
+import { fieldClassName } from '@/shared/components/ui/fieldStyles'
+import { cn } from '@/shared/lib/utils'
 import {
-  validateMeasurementsDraft,
-} from "../../utils/request-measurements.utils";
-import { Input } from "@/shared/components/ui/input";
-import { Label } from "@/shared/components/ui/label";
+  MEASUREMENT_UNIT_OPTIONS,
+  REQUEST_MEASUREMENTS_COPY as COPY,
+  measurementsAlertMessage,
+} from '../../constants/request-measurements'
 import {
+  MAX_MEASUREMENT_NOTES_LENGTH,
   convertMeasurementsDraftUnit,
+  isMeasurementsDraftValid,
+  maxMeasurementInUnit,
   type MeasurementFieldKey,
   type MeasurementUnit,
   type RequestMeasurementsDraft,
-  type RequestMeasurementsErrors,
-} from "../../utils/request-measurements.utils";
+} from '../../utils/request-measurements.utils'
+import { MeasurementGuide } from './MeasurementGuide'
+import { RequestFlowHeader } from './RequestFlowHeader'
+import { RequestReviewProgress } from './RequestReviewProgress'
+import { RequestStepNavigation } from './RequestStepNavigation'
 
 interface RequestMeasurementsStepProps {
-  draft: RequestMeasurementsDraft;
-  errors: RequestMeasurementsErrors;
-  onChange: (draft: RequestMeasurementsDraft) => void;
-  /** Back to Stage 1 (Photos). */
-  onBack: () => void;
-  /** Called only after the measurements validate. */
-  onNext: () => void;
+  draft: RequestMeasurementsDraft
+  onChange: (draft: RequestMeasurementsDraft) => void
+  /** Back to the Images stage. */
+  onBack: () => void
+  /** Called only after the three measurements validate. */
+  onNext: () => void
 }
 
-const UNIT_LABEL: Record<MeasurementUnit, string> = {
-  mm: "مليمتر (مم)",
-  cm: "سنتيمتر (سم)",
-};
+/** Square, white controls of this screen (overrides the shared rounded look). */
+const controlClass = cn(
+  fieldClassName,
+  'rounded-none border-brand/25 bg-white px-4 text-base/6',
+  // The validation alert is the only error styling (no per-field error state).
+  'aria-invalid:border-brand/25 aria-invalid:ring-0',
+)
 
-const DIMENSION_FIELDS: { key: MeasurementFieldKey; label: string }[] = [
-  { key: "length", label: "الطول" },
-  { key: "width", label: "العرض" },
-  { key: "height", label: "الارتفاع / العمق" },
-];
+const DIMENSIONS: readonly { key: MeasurementFieldKey; label: string }[] = [
+  { key: 'length', label: COPY.length },
+  { key: 'width', label: COPY.width },
+  { key: 'height', label: COPY.height },
+]
 
-const GUIDANCE_STEPS = [
-  "ضع القطعة بجانب مسطرة وصوّرها من الأعلى.",
-  "قس أبعد نقطتين للطول والعرض.",
-  "أضف صورة جانبية توضّح العمق ونقاط التثبيت.",
-];
-
-function MeasurementField({
-  fieldKey,
-  label,
-  draft,
-  error,
-  onValueChange,
+function MeasurementUnitSelect({
+  value,
+  onChange,
 }: {
-  fieldKey: MeasurementFieldKey;
-  label: string;
-  draft: RequestMeasurementsDraft;
-  error?: string;
-  onValueChange: (key: MeasurementFieldKey, value: string) => void;
+  value: MeasurementUnit
+  onChange: (unit: MeasurementUnit) => void
 }) {
-  const id = `measurement-${fieldKey}`;
-
+  const id = useId()
   return (
-    <div className="space-y-1.5">
-      <Label htmlFor={id}>{label}</Label>
-      <Input
+    <div className="space-y-3">
+      <label htmlFor={id} className="block text-base/6">
+        {COPY.unitLabel}
+      </label>
+      <div className="relative">
+        <select
+          id={id}
+          value={value}
+          onChange={(event) => onChange(event.target.value as MeasurementUnit)}
+          className={cn(controlClass, 'h-[50px] cursor-pointer appearance-none pl-10')}
+        >
+          {MEASUREMENT_UNIT_OPTIONS.map((option) => (
+            <option key={option.value} value={option.value}>
+              {option.label}
+            </option>
+          ))}
+        </select>
+        <ChevronDownIcon className="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2" />
+      </div>
+    </div>
+  )
+}
+
+function MeasurementInput({
+  label,
+  unit,
+  value,
+  invalid,
+  describedBy,
+  onChange,
+}: {
+  label: string
+  unit: MeasurementUnit
+  value: string
+  invalid: boolean
+  describedBy?: string
+  onChange: (value: string) => void
+}) {
+  const id = useId()
+  return (
+    <div className="space-y-2">
+      <label htmlFor={id} className="block text-base/6">
+        {`${label} (${unit})`}
+      </label>
+      <input
         id={id}
         type="text"
         inputMode="decimal"
         autoComplete="off"
         dir="ltr"
-        className="text-right"
-        placeholder={draft.unit === "cm" ? "سم" : "مم"}
-        value={draft[fieldKey]}
-        aria-invalid={error ? true : undefined}
-        aria-describedby={error ? `${id}-error` : undefined}
-        onChange={(event) => onValueChange(fieldKey, event.target.value)}
+        value={value}
+        aria-invalid={invalid || undefined}
+        aria-describedby={describedBy}
+        onChange={(event) => onChange(event.target.value)}
+        className={cn(controlClass, 'h-12 text-right')}
       />
-      {error && (
-        <p
-          id={`${id}-error`}
-          role="alert"
-          className="text-xs font-medium text-destructive"
-        >
-          {error}
-        </p>
-      )}
     </div>
-  );
+  )
 }
 
 /**
- * Stage 3 of the request flow. Fully controlled: the draft lives in the
- * request flow so it survives Previous / Next. Photos are owned by the
- * images stage; this step only points the user back to it.
+ * Stage 3 — Measurements (Figma screen 03). The default and the validation
+ * error frames are two states of this one screen: the alert simply appears
+ * under the notes field after a failed "Next" and disappears once the three
+ * measurements are valid. Fully controlled: the draft lives in the request
+ * store, so it survives Previous / Next.
  */
 export function RequestMeasurementsStep({
   draft,
   onChange,
   onBack,
   onNext,
-}: Omit<RequestMeasurementsStepProps, "errors">) {
-  const [showErrors, setShowErrors] = useState(false);
-  const errors: RequestMeasurementsErrors = showErrors
-    ? validateMeasurementsDraft(draft)
-    : {};
+}: RequestMeasurementsStepProps) {
+  const alertId = useId()
+  const notesId = useId()
+  const [submitted, setSubmitted] = useState(false)
+
+  const isValid = isMeasurementsDraftValid(draft)
+  const showAlert = submitted && !isValid
 
   function handleNext() {
-    if (Object.keys(validateMeasurementsDraft(draft)).length > 0) {
-      setShowErrors(true);
-      return;
+    if (!isValid) {
+      setSubmitted(true)
+      return
     }
-    onNext();
-  }
-
-  const nextUnit: MeasurementUnit = draft.unit === "mm" ? "cm" : "mm";
-
-  function handleValueChange(key: MeasurementFieldKey, value: string) {
-    onChange({ ...draft, [key]: value });
+    onNext()
   }
 
   return (
-    <section dir="rtl" className="space-y-6">
-      <div className="space-y-6">
-        <h2 className="text-xl font-bold">القياسات الأساسية</h2>
+    <section dir="rtl" className="mx-auto w-full max-w-[1024px] space-y-8">
+      <RequestFlowHeader />
 
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <p className="text-sm font-semibold">
-            الوحدة المعتمدة: {UNIT_LABEL[draft.unit]}
-          </p>
-          <Button
-            type="button"
-            variant="outline"
-            size="lg"
-            onClick={() =>
-              onChange(convertMeasurementsDraftUnit(draft, nextUnit))
-            }
-          >
-            {nextUnit === "cm" ? "تغيير إلى سنتيمتر" : "تغيير إلى مليمتر"}
-          </Button>
-        </div>
+      <RequestReviewProgress currentStep={3} />
 
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-          {DIMENSION_FIELDS.map(({ key, label }) => (
-            <MeasurementField
-              key={key}
-              fieldKey={key}
-              label={label}
-              draft={draft}
-              error={errors[key]}
-              onValueChange={handleValueChange}
+      <Card className="max-w-[984px] rounded-none border-brand/15 p-5 shadow-none sm:p-10">
+        <h2 className="text-2xl/8 font-bold">{COPY.heading}</h2>
+
+        <div className="mt-4 grid gap-8 md:grid-cols-2">
+          <MeasurementGuide />
+
+          <div className="space-y-3">
+            <MeasurementUnitSelect
+              value={draft.unit}
+              onChange={(unit) => onChange(convertMeasurementsDraftUnit(draft, unit))}
             />
-          ))}
-        </div>
-
-        <MeasurementField
-          fieldKey="mountingDistance"
-          label="المسافة بين نقاط التثبيت · اختياري"
-          draft={draft}
-          error={errors.mountingDistance}
-          onValueChange={handleValueChange}
-        />
-
-        <div className="rounded-xl bg-muted p-5">
-          <h3 className="mb-3 text-base font-bold">كيف أقيس القطعة؟</h3>
-          <ol className="list-inside list-decimal space-y-1 text-sm text-muted-foreground">
-            {GUIDANCE_STEPS.map((text) => (
-              <li key={text}>{text}</li>
+            {DIMENSIONS.map(({ key, label }) => (
+              <MeasurementInput
+                key={key}
+                label={label}
+                unit={draft.unit}
+                value={draft[key]}
+                invalid={showAlert}
+                describedBy={showAlert ? alertId : undefined}
+                onChange={(value) => onChange({ ...draft, [key]: value })}
+              />
             ))}
-          </ol>
+          </div>
         </div>
 
-        <div className="space-y-1.5 rounded-xl bg-primary/15 p-5">
-          <h3 className="text-base font-bold">لا تعرف المقاس؟ لا توقف طلبك.</h3>
-          <p className="text-sm text-muted-foreground">
-            يمكنك متابعة الطلب مع طلب مساعدة القياس. سنطلب المعلومات الناقصة
-            قبل إعداد العرض النهائي.
-          </p>
-        </div>
-
-        <label
-          htmlFor="needs-measurement-help"
-          className="flex cursor-pointer items-center gap-2 text-sm font-semibold"
-        >
-          <input
-            id="needs-measurement-help"
-            type="checkbox"
-            checked={draft.needsMeasurementHelp}
-            onChange={(event) =>
-              onChange({
-                ...draft,
-                needsMeasurementHelp: event.target.checked,
-              })
-            }
-            className="size-4 rounded border-input accent-brand"
+        <div className="mt-5 space-y-3">
+          <label htmlFor={notesId} className="block text-base/6">
+            {COPY.notesLabel}
+          </label>
+          <textarea
+            id={notesId}
+            value={draft.notes}
+            maxLength={MAX_MEASUREMENT_NOTES_LENGTH}
+            placeholder={COPY.notesPlaceholder}
+            onChange={(event) => onChange({ ...draft, notes: event.target.value })}
+            className={cn(
+              controlClass,
+              'h-[73.6px] min-h-12 resize-y p-3 placeholder:text-brand/50',
+            )}
           />
-          أحتاج مساعدة الفريق لتأكيد القياسات
-        </label>
-
-        <div className="flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <button
-            type="button"
-            onClick={onBack}
-            className={cn(buttonVariants({ variant: "outline", size: "lg" }))}
-          >
-            السابق
-          </button>
-          <button
-            type="button"
-            onClick={handleNext}
-            className={cn(buttonVariants({ size: "lg" }))}
-          >
-            التالي: الاستخدام والخامة
-          </button>
         </div>
-      </div>
+
+        {showAlert && (
+          <p
+            id={alertId}
+            role="alert"
+            className="mt-5 border-s-4 border-brand bg-primary/20 p-4 text-base/6"
+          >
+            {measurementsAlertMessage(maxMeasurementInUnit(draft.unit))}
+          </p>
+        )}
+
+        <RequestStepNavigation onBack={onBack} onNext={handleNext} />
+      </Card>
     </section>
-  );
+  )
 }

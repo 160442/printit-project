@@ -1,6 +1,4 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react'
-import { dictionaries } from '@/shared/i18n/dictionaries'
-import { useLanguageStore } from '@/shared/hooks/useLanguage'
 
 interface ErrorBoundaryProps {
   children: ReactNode
@@ -24,18 +22,16 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
   render() {
     if (!this.state.hasError) return this.props.children
 
-    const { errorBoundary } = dictionaries[useLanguageStore.getState().lang]
-
     return (
       <div className="flex min-h-screen flex-col items-center justify-center gap-2 p-6 text-center">
-        <h1 className="text-xl font-bold">{errorBoundary.title}</h1>
-        <p className="text-sm text-muted-foreground">{errorBoundary.desc}</p>
+        <h1 className="text-xl font-bold">Something went wrong</h1>
+        <p className="text-sm text-muted-foreground">Please reload the page to continue.</p>
         <button
           type="button"
           onClick={() => window.location.reload()}
           className="mt-3 h-10 cursor-pointer rounded-lg bg-primary px-5 text-sm font-semibold text-primary-foreground"
         >
-          {errorBoundary.reload}
+          Reload page
         </button>
       </div>
     )

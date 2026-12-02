@@ -2,11 +2,7 @@ import type { FlowMeasurements } from "../types/custom-request-flow.types";
 
 export type MeasurementUnit = "mm" | "cm";
 
-export type MeasurementFieldKey =
-  | "length"
-  | "width"
-  | "height"
-  | "mountingDistance";
+export type MeasurementFieldKey = "length" | "width" | "height";
 
 /**
  * Draft held by the request flow. Values are the text the user typed, in the
@@ -18,21 +14,19 @@ export interface RequestMeasurementsDraft {
   length: string;
   width: string;
   height: string;
-  mountingDistance: string;
-  needsMeasurementHelp: boolean;
+  /** Optional free text: extra measurements and usage description. */
+  notes: string;
 }
 
-export type RequestMeasurementsErrors = Partial<
-  Record<MeasurementFieldKey, string>
->;
+/** Backend limit of the free-text notes. */
+export const MAX_MEASUREMENT_NOTES_LENGTH = 1000;
 
 export const INITIAL_MEASUREMENTS_DRAFT: RequestMeasurementsDraft = {
   unit: "mm",
   length: "",
   width: "",
   height: "",
-  mountingDistance: "",
-  needsMeasurementHelp: false,
+  notes: "",
 };
 
 /** Matches the backend `measurementsSchema` upper bound. */
@@ -104,44 +98,32 @@ export function convertMeasurementsDraftUnit(
     length: convert(draft.length),
     width: convert(draft.width),
     height: convert(draft.height),
-    mountingDistance: convert(draft.mountingDistance),
   };
 }
 
-const REQUIRED_KEYS = ["length", "width", "height"] as const;
-const ALL_KEYS = [...REQUIRED_KEYS, "mountingDistance"] as const;
+const DIMENSION_KEYS = ["length", "width", "height"] as const;
 
-function validateField(
-  key: MeasurementFieldKey,
-  draft: RequestMeasurementsDraft,
-): string | undefined {
-  const parsed = parseMeasurementText(draft[key]);
-
-  if (parsed === null) {
-    const required = key !== "mountingDistance";
-    return required && !draft.needsMeasurementHelp
-      ? "أدخل القياس، أو اطلب مساعدة الفريق."
-      : undefined;
-  }
-  if (Number.isNaN(parsed)) return "أدخل رقمًا صحيحًا.";
-  if (parsed <= 0) return "يجب أن يكون القياس أكبر من صفر.";
-  if (toMillimeters(parsed, draft.unit) > MAX_MEASUREMENT_MM) {
-    return draft.unit === "cm"
-      ? "القياس يجب ألا يتجاوز 200 سم."
-      : "القياس يجب ألا يتجاوز 2000 مم.";
-  }
-  return undefined;
+/** Upper bound of one dimension, expressed in the draft's unit (2000 mm / 200 cm). */
+export function maxMeasurementInUnit(unit: MeasurementUnit): number {
+  return fromMillimeters(MAX_MEASUREMENT_MM, unit);
 }
 
-export function validateMeasurementsDraft(
+/**
+ * All three dimensions are required, positive and within the backend limit.
+ * The screen shows one shared alert, so this only answers valid / invalid.
+ */
+export function isMeasurementsDraftValid(
   draft: RequestMeasurementsDraft,
-): RequestMeasurementsErrors {
-  const errors: RequestMeasurementsErrors = {};
-  for (const key of ALL_KEYS) {
-    const message = validateField(key, draft);
-    if (message) errors[key] = message;
-  }
-  return errors;
+): boolean {
+  return DIMENSION_KEYS.every((key) => {
+    const parsed = parseMeasurementText(draft[key]);
+    return (
+      parsed !== null &&
+      !Number.isNaN(parsed) &&
+      parsed > 0 &&
+      toMillimeters(parsed, draft.unit) <= MAX_MEASUREMENT_MM
+    );
+  });
 }
 
 /** Valid values only, always in millimeters (the backend contract). */
@@ -158,6 +140,6 @@ export function draftToFlowMeasurements(
     lengthMm: toMm(draft.length),
     widthMm: toMm(draft.width),
     heightMm: toMm(draft.height),
-    mountingPointsDistanceMm: toMm(draft.mountingDistance),
+    notes: draft.notes.trim() || undefined,
   };
 }

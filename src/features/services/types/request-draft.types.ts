@@ -1,9 +1,5 @@
-/** Data collected by the "Part Photos" stage (Figma screen 02). */
+/** Data collected by the "Images" stage (Figma screen 02). */
 export interface RequestPhotosData {
-  partName: string
-  /** Manufacturer and model in a single optional field, as in the design. */
-  manufacturerModel?: string
-  frontImage: File | null
-  installationImage: File | null
-  additionalImages: File[]
+  /** Uploaded part images, in upload order (the first one is the main image). */
+  images: File[]
 }

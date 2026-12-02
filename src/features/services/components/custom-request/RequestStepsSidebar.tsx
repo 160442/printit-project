@@ -1,7 +1,10 @@
 import { Check } from 'lucide-react'
 import { cn } from '@/shared/lib/utils'
-import { REQUEST_STEPS, type RequestStepId } from '../../constants/request-steps'
-import { useServicesTranslation } from '../../hooks/use-services-translation'
+import {
+  REQUEST_STEP_LABELS,
+  REQUEST_STEPS,
+  type RequestStepId,
+} from '../../constants/request-steps'
 
 interface RequestStepsSidebarProps {
   current: RequestStepId
@@ -14,14 +17,13 @@ const itemClass =
 
 /** Side panel listing the four request stages and the current one. */
 export function RequestStepsSidebar({ current, onNavigate }: RequestStepsSidebarProps) {
-  const { t } = useServicesTranslation()
   const currentIndex = REQUEST_STEPS.indexOf(current)
 
   return (
-    <nav aria-label={t.wizard.stepsAria}>
+    <nav aria-label={'مراحل طلب القطعة'}>
       <ol className="grid grid-cols-2 gap-2 lg:grid-cols-1 lg:gap-3">
         {REQUEST_STEPS.map((step, index) => {
-          const label = t.wizard.steps[step]
+          const label = REQUEST_STEP_LABELS[step]
           const isCurrent = index === currentIndex
           const isDone = index < currentIndex
           const number = isDone ? (

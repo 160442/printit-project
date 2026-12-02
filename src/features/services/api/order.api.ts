@@ -1,4 +1,4 @@
-import { apiClient } from "@/shared/lib/axios";
+import { apiClient } from "@/api/client";
 
 import type { Order } from "../types/order.types";
 import type { PaginatedResponse } from "../types/pagination.types";

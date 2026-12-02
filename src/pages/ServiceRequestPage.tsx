@@ -5,7 +5,7 @@ import type { CustomRequestType } from '@/features/services/types/custom-request
 /** Target of a service card: opens the request wizard with the matching type. */
 export function ServiceRequestPage({ type }: { type: CustomRequestType }) {
   return (
-    <Container className="py-10 sm:py-14">
+    <Container className="py-10 sm:py-16">
       <CustomRequestWizard type={type} />
     </Container>
   )

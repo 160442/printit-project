@@ -119,13 +119,36 @@
 
 
 
+You are a senior React + TypeScript engineer. inspect print it project  and read print it src/IMPLEMENTATION-PLAN.md. Implement phase <3> only.
 
-You are a senior React + TypeScript engineer. inspect print it project  and read
-
-print it/[IMPLEMENTATION-PLAN.md](http://implementation-plan.en.md/). Implement phase <1> only.
-
-Rules: don't modify print it backend file and auth file; use print_it-master file for api ; 
+Rules: don't modify print it backend file ; use print_it-masterz file for api ; 
 
 use my UI library tailwind css and shadcn and src/DESIGN_SYSTEM.md for styles When done, run lint + build, fix errors,
 
-then list each acceptance criterion of Day <1> and whether it passes.
+finally send to me pathes file modified 
+
+then list each acceptance criterion of phase <3> and whether it passes.
+
+
+
+
+
+
+https://www.figma.com/design/88oQg4VgaBFggBOfgqQ3GH/print-it?node-id=0-1&t=49KC3dzaQxrwKkRp-1
+
+واجهات المرحلة 1
+
+### المرحلة 1 — Services Page
+**صفحة الخدمات ونقطة الدخول**
+- بناء صفحة الخدمات.
+- بطاقتا المسارين: قطعة من صورة وقطعة مكسورة.
+- استخدام مكونات الموقع المشتركة.
+- ربط كل بطاقة بمسارها ونوع الطلب المناسب.
+
+**المخرج:** `ServicesPage` و`ServiceOptionCard`.
+
+
+افحص واجهات المرحلة 1 في ملف فيغما بدقة 
+عدا واجهة صفحة الخدمات 
+ارسل لي وصف دقيق جدا جدا للواجهة 
+الوصف باللغة الانكليزية وبطريقة قابلة للنسخ 

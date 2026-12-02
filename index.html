@@ -16,27 +16,6 @@
       href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
-
-    <!-- Apply saved theme / language before first paint to avoid a flash -->
-    <script>
-      try {
-        var read = function (key) {
-          var saved = JSON.parse(localStorage.getItem(key) || 'null')
-          return saved && saved.state
-        }
-        var theme = read('printit-theme')
-        var dark = theme
-          ? theme.theme === 'dark'
-          : matchMedia('(prefers-color-scheme: dark)').matches
-        document.documentElement.classList.toggle('dark', dark)
-
-        var lang = read('printit-lang')
-        if (lang && lang.lang === 'en') {
-          document.documentElement.lang = 'en'
-          document.documentElement.dir = 'ltr'
-        }
-      } catch (e) {}
-    </script>
   </head>
   <body>
     <div id="root"></div>

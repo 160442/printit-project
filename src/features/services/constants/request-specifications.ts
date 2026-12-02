@@ -1,64 +1,55 @@
-import type { UsageCondition } from '../types/custom-request-flow.types'
-import type { RequestColorOption } from '../types/request-specifications.types'
+import type {
+  RequestColor,
+  RequestMaterial,
+  RequestSpecificationsValues,
+} from '../types/request-specifications.types'
 
-/** Order and labels follow Figma screen 04 (node 2:14). */
-export const USAGE_CONDITION_OPTIONS: readonly {
-  value: UsageCondition
+/** Figma screen 04: Hard material + Purple colour are selected by default. */
+export const DEFAULT_REQUEST_SPECIFICATIONS: RequestSpecificationsValues = {
+  material: 'HARD',
+  color: 'PURPLE',
+}
+
+/** Quantity is no longer asked in the flow; the backend minimum is used. */
+export const DEFAULT_REQUEST_QUANTITY = 1
+
+/** Right-to-left order, as shown in Figma. */
+export const MATERIAL_OPTIONS: readonly {
+  value: RequestMaterial
   label: string
+  description: string
 }[] = [
-  { value: 'FOOD_CONTACT', label: 'ملامسة الطعام' },
-  { value: 'WATER_HUMIDITY', label: 'ماء أو رطوبة' },
-  { value: 'PRESSURE', label: 'ضغط متكرر' },
-  { value: 'HEAT', label: 'حرارة عالية' },
+  { value: 'HARD', label: 'قاسية', description: 'للنماذج والقطع الثابتة' },
+  { value: 'FLEXIBLE', label: 'مرنة', description: 'للقطع التي تحتاج انثناء' },
+  {
+    value: 'HEAT_RESISTANT',
+    label: 'مقاومة للحرارة',
+    description: 'للظروف الحرارية بعد التقييم',
+  },
 ]
 
-/**
- * Default colour choices. The backend has no colour list for custom requests
- * (`colorPreference` travels as free text inside the request description), so
- * these are UI options only; a parent can override them via `colorOptions`.
- */
-export const DEFAULT_REQUEST_COLOR_OPTIONS: readonly RequestColorOption[] = [
-  { value: 'أسود', label: 'أسود' },
-  { value: 'أبيض', label: 'أبيض' },
-  { value: 'رمادي', label: 'رمادي' },
-  { value: 'كحلي', label: 'كحلي' },
-  { value: 'أزرق', label: 'أزرق' },
-  { value: 'أحمر', label: 'أحمر' },
-  { value: 'أخضر', label: 'أخضر' },
-  { value: 'أصفر', label: 'أصفر' },
+/** Right-to-left order, as shown in Figma. Swatch colours come from the spec. */
+export const COLOR_OPTIONS: readonly {
+  value: RequestColor
+  label: string
+  swatch: string
+}[] = [
+  { value: 'PURPLE', label: 'بنفسجي', swatch: '#3B1D55' },
+  { value: 'YELLOW', label: 'أصفر', swatch: '#FFCC09' },
+  { value: 'WHITE', label: 'أبيض', swatch: '#F2F4FA' },
 ]
 
-/** Steps of the request stepper as shown in Figma (Stage 4 = step 3). */
-export const REQUEST_PROGRESS_STEPS = [
-  'صور القطعة',
-  'القياسات',
-  'الاستخدام والخامة',
-  'مراجعة وإرسال',
-] as const
+export const MATERIAL_LABELS = Object.fromEntries(
+  MATERIAL_OPTIONS.map((o) => [o.value, o.label]),
+) as Record<RequestMaterial, string>
+
+export const COLOR_LABELS = Object.fromEntries(
+  COLOR_OPTIONS.map((o) => [o.value, o.label]),
+) as Record<RequestColor, string>
 
 export const REQUEST_SPECIFICATIONS_COPY = {
-  heading: 'خامة تناسب وظيفة القطعة.',
-  usageLabel: 'كيف تُستخدم القطعة؟',
-  usagePlaceholder: 'مقبض خارجي لفتح باب الغسالة. لا يلامس الماء الساخن مباشرة.',
-  conditionsLabel: 'هل تتعرّض القطعة لأي مما يلي؟',
-  colorLabel: 'اللون المفضّل',
-  colorPlaceholder: 'اختر اللون',
-  quantityLabel: 'الكمية',
-  quantityUnit: 'قطعة',
-  materialTitle: 'الخامة المقترحة',
-  materialStatus: 'اختيار مبدئي',
-  materialDescription:
-    'خامة مناسبة للعديد من القطع المنزلية. نؤكد الملاءمة بعد مراجعة الأحمال والحرارة وطبيعة الاستخدام.',
-  materialPending:
-    'سنقترح الخامة المناسبة بعد مراجعة طلبك. نؤكد الملاءمة بعد مراجعة الأحمال والحرارة وطبيعة الاستخدام.',
-  safetyTitle: 'السلامة أولًا.',
-  safetyMessage:
-    'لا نعتمد طلبات قطع الأمان أو الأجزاء التي لا تتحملها الخامة. اختيار اللون أو المادة لا يُعد اعتمادًا فنيًا.',
-  previous: 'السابق',
-  next: 'التالي: مراجعة الطلب',
-  progressLabel: 'مراحل الطلب',
-  quantityError: 'الكمية يجب أن تكون بين 1 و100.',
-  conditionsError: 'اختيار ظروف الاستخدام غير صالح.',
-  usageError: 'وصف الاستخدام غير صالح.',
-  colorError: 'اللون المختار غير صالح.',
+  materialHeading: 'شو بتحتاج قطعتك؟',
+  colorHeading: 'اختار لونك',
+  notice:
+    'اختيارك مبدئي. ملاءمة المادة تعتمد على الاستخدام والحرارة والضغط، وتحتاج مراجعة فنية قبل التنفيذ. القطع الحرجة للسلامة قد لا تكون قابلة للتصنيع.',
 } as const
