@@ -24,7 +24,7 @@ export function FeaturedPartsSection() {
 
   return (
     <section ref={ref} className="pt-10 pb-6 sm:pt-14 sm:pb-8">
-      <Container className="max-w-4xl space-y-6 sm:space-y-8">
+      <Container className="space-y-6 sm:space-y-8">
         <Reveal>
           <SectionHeading
             title={parts.title}

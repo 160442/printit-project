@@ -1,4 +1,4 @@
-import { lazy, Suspense } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { Box } from 'lucide-react'
 import { Link } from 'react-router'
 import { ROUTES } from '@/shared/lib/routes'
@@ -14,9 +14,35 @@ const PrinterHeroViewport = lazy(() =>
   })),
 )
 
+/**
+ * True shortly after the page has finished loading, so the heavy 3D files are
+ * requested after the text, fonts and images instead of together with them.
+ */
+function useAfterPageLoad(delayMs = 300) {
+  const [ready, setReady] = useState(false)
+
+  useEffect(() => {
+    let timer: number | undefined
+    const start = () => {
+      timer = window.setTimeout(() => setReady(true), delayMs)
+    }
+
+    if (document.readyState === 'complete') start()
+    else window.addEventListener('load', start, { once: true })
+
+    return () => {
+      window.removeEventListener('load', start)
+      window.clearTimeout(timer)
+    }
+  }, [delayMs])
+
+  return ready
+}
+
 export function HeroSection() {
   const { t } = useTranslation()
   const { hero } = t.home
+  const showPrinter = useAfterPageLoad()
 
   return (
     <section>
@@ -57,9 +83,11 @@ export function HeroSection() {
         </Reveal>
 
         <Reveal delay={160} className="relative h-88 sm:h-112 lg:col-span-7 lg:h-full">
-          <Suspense fallback={<div className="size-full" />}>
-            <PrinterHeroViewport />
-          </Suspense>
+          {showPrinter && (
+            <Suspense fallback={<div className="size-full" />}>
+              <PrinterHeroViewport />
+            </Suspense>
+          )}
 
           <div className="pointer-events-none absolute end-0 top-2 z-10 sm:top-6 lg:end-4">
             <div className="hero-badge relative -rotate-12">

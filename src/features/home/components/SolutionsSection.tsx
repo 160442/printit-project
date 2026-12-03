@@ -98,7 +98,7 @@ export function SolutionsSection() {
   const { data, isPending } = useSolutions(isNear)
 
   return (
-    <section ref={ref} id="solutions" className="pb-16 sm:pb-24">
+    <section ref={ref} id="solutions" className="pt-12 pb-16 sm:pt-16 sm:pb-24">
       <Container className="space-y-8">
         <Reveal>
           <SectionHeading title={solutions.title} subtitle={solutions.subtitle} />
