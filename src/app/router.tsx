@@ -1,6 +1,8 @@
 
 import { Navigate, Route, Routes } from 'react-router'
 import { ROUTES } from '@/shared/lib/routes'
+import { AboutPage } from '@/pages/AboutPage'
+import { ContactPage } from '@/pages/ContactPage'
 import { HelpPage } from '@/pages/HelpPage'
 import { HomePage } from '@/pages/HomePage'
 import { LoginPage } from '@/pages/LoginPage'
@@ -20,6 +22,8 @@ export function AppRouter() {
         <Route element={<SiteLayout />}>
           <Route path={ROUTES.home} element={<HomePage />} />
           <Route path={ROUTES.help} element={<HelpPage />} />
+          <Route path={ROUTES.about} element={<AboutPage />} />
+          <Route path={ROUTES.contact} element={<ContactPage />} />
         </Route>
 
         {/* صفحات الزوار */}
@@ -30,7 +34,7 @@ export function AppRouter() {
 
         {/* الصفحات المحمية */}
         <Route element={<ProtectedRoute />}>
-          {/* أضيفي هنا مسارات الصفحات التي تتطلب تسجيل الدخول */}
+          {/*  هنا مسارات الصفحات التي تتطلب تسجيل الدخول */}
         </Route>
 
         {/* أي رابط غير موجود */}

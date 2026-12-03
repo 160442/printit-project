@@ -1,4 +1,5 @@
 import { Outlet } from 'react-router'
+import { CtaStrip } from './CtaStrip'
 import { SiteFooter } from './SiteFooter'
 import { SiteHeader } from './SiteHeader'
 
@@ -10,6 +11,7 @@ export function SiteLayout() {
       <main className="flex-1">
         <Outlet />
       </main>
+      <CtaStrip />
       <SiteFooter />
     </div>
   )

@@ -89,7 +89,7 @@ export function PartCard({ part, index }: { part: FeaturedPart; index: number })
         >
           <Link
             to={ROUTES.library}
-            className="inline-flex h-9 items-center justify-center rounded-lg bg-primary px-3.5 text-xs font-bold text-primary-foreground outline-none transition-colors hover:bg-primary/85 focus-visible:ring-2 focus-visible:ring-white"
+            className="inline-flex h-9 items-center justify-center rounded-lg border border-transparent bg-primary px-3.5 text-xs font-bold text-primary-foreground outline-none transition-all duration-300 hover:border-white/80 hover:bg-primary/85 hover:shadow-md focus-visible:ring-2 focus-visible:ring-white"
           >
             {parts.details}
           </Link>
@@ -99,7 +99,7 @@ export function PartCard({ part, index }: { part: FeaturedPart; index: number })
             onClick={() => mutate(part.id)}
             aria-live="polite"
             className={cn(
-              'inline-flex h-9 cursor-pointer items-center justify-center gap-1.5 rounded-lg bg-white/95 px-3.5 text-xs font-bold text-brand outline-none transition-colors hover:bg-white focus-visible:ring-2 focus-visible:ring-white disabled:cursor-wait',
+              'inline-flex h-9 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-transparent bg-white/95 px-3.5 text-xs font-bold text-brand outline-none transition-all duration-300 hover:border-primary hover:bg-white hover:shadow-md focus-visible:ring-2 focus-visible:ring-white disabled:cursor-wait',
               isSuccess && 'bg-success text-white hover:bg-success',
               isError && 'bg-destructive text-white hover:bg-destructive',
             )}

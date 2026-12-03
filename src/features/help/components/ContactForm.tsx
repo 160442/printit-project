@@ -65,9 +65,17 @@ export function ContactForm() {
               {reference}
             </span>
           </Alert>
-          <Button variant="outline" className="w-full" onClick={() => setReference(null)}>
-            {form.sendAnother}
+          
+          <Button
+            type="submit"
+            size="lg"
+            effect="glow"
+            className="w-full"
+            disabled={isSubmitting}
+          >
+            {isSubmitting ? form.submitting : form.submit}
           </Button>
+
         </div>
       ) : (
         <form onSubmit={handleSubmit(onSubmit)} className="mt-6 space-y-4" noValidate>
@@ -107,9 +115,16 @@ export function ContactForm() {
             />
           </FormField>
 
-          <Button type="submit" size="lg" className="w-full" disabled={isSubmitting}>
-            {isSubmitting ? form.submitting : form.submit}
-          </Button>
+          
+<Button
+  variant="outline"
+  effect="lift"
+  className="w-full"
+  onClick={() => setReference(null)}
+>
+  {form.sendAnother}
+</Button>
+
         </form>
       )}
     </aside>

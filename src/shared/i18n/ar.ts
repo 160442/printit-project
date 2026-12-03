@@ -19,17 +19,19 @@ export const ar = {
     buttonText: 'EN',
   },
   nav: {
-    brandAria: 'Print it — الصفحة الرئيسية',
-    home: 'الرئيسية',
-    howItWorks: 'كيف نعمل',
-    help: 'المساعدة',
-    login: 'تسجيل الدخول',
-    register: 'حساب جديد',
-    logout: 'تسجيل الخروج',
-    welcome: 'مرحباً،',
-    openMenu: 'فتح القائمة',
-    closeMenu: 'إغلاق القائمة',
-  },
+  brandAria: 'Print it — الصفحة الرئيسية',
+  home: 'الرئيسية',
+  howItWorks: 'كيف نعمل',
+  help: 'المساعدة',
+  about: 'من نحن',
+  contact: 'تواصل معنا',
+  login: 'تسجيل الدخول',
+  register: 'حساب جديد',
+  logout: 'تسجيل الخروج',
+  welcome: 'مرحباً،',
+  openMenu: 'فتح القائمة',
+  closeMenu: 'إغلاق القائمة',
+},
   home: {
     loading: 'جاري التحميل...',
     hero: {
@@ -50,13 +52,13 @@ export const ar = {
       },
     },
     services: {
-      title: 'شو منقدم',
+      title: 'شو بدّك نطبع اليوم؟',
       all: 'كل خدماتنا',
       items: [
         {
-          id: 'ideas',
-          title: 'فكرتك، بتصير ثلاثية الأبعاد',
-          desc: 'من رسمة على ورقة لنموذج تقدر تمسكه وتطوّره.',
+          id: 'spare',
+          title: 'قطع بديلة، عمر جديد',
+          desc: 'مقبض انكسر؟ زر ضاع؟ نصمّم البديل بدل ما تستغني عن الغرض.',
         },
         {
           id: 'gifts',
@@ -64,9 +66,9 @@ export const ar = {
           desc: 'بوكسات وأسماء وشخصيات بتفاصيل تختارها بنفسك.',
         },
         {
-          id: 'spare',
-          title: 'قطع بديلة، عمر جديد',
-          desc: 'مقبض انكسر؟ زر ضاع؟ نصمّم البديل بدل ما تستغني عن الغرض.',
+          id: 'ideas',
+          title: 'فكّرتك، بالثلاثية أبعاد',
+          desc: 'من رسمة على ورقة لنموذج تقدر تمسكه وتطوّره.',
         },
       ],
     },
@@ -161,7 +163,7 @@ export const ar = {
     },
   },
     footer: {
-    brandTitle: 'من خيالك لإبداعك.',
+    brandTitle: 'من خيالك لإيدك.',
     brandDesc: 'فرصة تانية لكل قطعة، وبداية لكل فكرة.',
     slogan: 'From You, To You',
     groups: [
@@ -178,9 +180,9 @@ export const ar = {
         title: 'خلّينا نساعدك',
         links: [
           { label: 'اطلب قطعة مخصصة', route: 'help' },
-          { label: 'تابع طلباتك', route: 'help' },
-          { label: 'الأسئلة الشائعة والتواصل', route: 'help' },
-          { label: 'قصتنا', route: 'home' },
+          { label: 'تتبّع طلبك', route: 'help' },
+          { label: 'الأسئلة الشائعة والتواصل', route: 'contact' },
+          { label: 'قصتنا', route: 'about' },
         ],
       },
     ],
@@ -189,7 +191,7 @@ export const ar = {
       desc: 'بيانات الاتصال والحسابات الاجتماعية الرسمية ستُضاف عند الإطلاق.',
       cta: 'احكيلنا عن فكرتك',
     },
-    copyright: 'من خيالك لإبداعك',
+    copyright: 'من الفكرة للواقع',
     demo: 'نسخة تفاعلية تجريبية · لا مدفوعات أو طلبات إنتاج فعلية',
   },
   auth: {

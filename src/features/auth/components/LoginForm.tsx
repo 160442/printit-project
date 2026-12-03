@@ -80,9 +80,17 @@ export function LoginForm() {
         />
       </FormField>
 
-      <Button type="submit" size="lg" className="w-full" disabled={isLoading}>
-        {isLoading ? t.auth.login.submitting : t.auth.login.submit}
-      </Button>
+      
+<Button
+  type="submit"
+  size="lg"
+  effect="lift"
+  className="w-full"
+  disabled={isLoading}
+>
+  {isLoading ? t.auth.login.submitting : t.auth.login.submit}
+</Button>
+
 
       <p className="pt-2 text-center text-xs text-muted-foreground">
         {t.auth.login.noAccount}{' '}

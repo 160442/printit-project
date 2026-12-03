@@ -115,9 +115,17 @@ export function RegisterForm() {
         </FormField>
       </div>
 
-      <Button type="submit" size="lg" className="w-full" disabled={isLoading}>
-        {isLoading ? t.auth.register.submitting : t.auth.register.submit}
-      </Button>
+      
+        <Button
+          type="submit"
+          size="lg"
+          effect="lift"
+          className="w-full"
+          disabled={isLoading}
+        >
+          {isLoading ? t.auth.register.submitting : t.auth.register.submit}
+        </Button>
+
 
       <p className="pt-2 text-center text-xs text-muted-foreground">
         {t.auth.register.hasAccount}{' '}
