@@ -32,14 +32,23 @@ export function HeroSection() {
 
           <p className="max-w-md text-base leading-relaxed text-muted-foreground">{hero.desc}</p>
 
-          <div className="flex flex-wrap items-center gap-3">
-            <Link to={ROUTES.help} className={buttonVariants({ size: 'lg' })}>
-              {hero.ctaCustom}
-            </Link>
-            <Link to={ROUTES.library} className={buttonVariants({ variant: 'outline', size: 'lg' })}>
-              {hero.ctaLibrary}
-            </Link>
-          </div>
+          
+<div className="flex flex-wrap items-center gap-3">
+  <Link
+    to={ROUTES.help}
+    className={buttonVariants({ size: 'lg' })}
+  >
+    {hero.ctaCustom}
+  </Link>
+
+  <Link
+    to={ROUTES.library}
+    className={buttonVariants({ variant: 'outline', size: 'lg' })}
+  >
+    {hero.ctaLibrary}
+  </Link>
+</div>
+
 
           <p className="flex items-center gap-2 text-xs text-muted-foreground">
             <Box className="size-4 shrink-0 text-highlight" aria-hidden="true" />

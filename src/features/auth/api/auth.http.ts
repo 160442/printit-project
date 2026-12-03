@@ -10,16 +10,19 @@ function extractUser(payload: UserPayload): AuthUser {
 
 export const authHttp: AuthApi = {
   async register(input) {
-    // The backend DTO requires `role`; public sign-ups are always CUSTOMER.
+    // The backend rejects unknown fields, so send exactly the DTO.
+    const { fullName, email, phone, password } = input
     const { data } = await apiClient.post<UserPayload>('/auth/register', {
-      ...input,
-      role: 'CUSTOMER',
+      fullName,
+      email,
+      phone,
+      password,
     })
     return extractUser(data)
   },
 
   async verifyEmail(email, otp) {
-    await apiClient.post('/auth/verify-otp', { email, otpCode: otp })
+    await apiClient.post('/auth/verify-otp', { email, otp })
   },
 
   async resendOtp(email) {

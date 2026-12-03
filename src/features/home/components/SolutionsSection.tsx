@@ -5,6 +5,7 @@ import { useTranslation } from '@/shared/hooks/useTranslation'
 import { ROUTES } from '@/shared/lib/routes'
 import { cn } from '@/shared/lib/utils'
 import { useSolutions } from '../hooks/useHomeData'
+import { useNearViewport } from '../hooks/useNearViewport'
 import type { SolutionItem, SolutionTone } from '../types/home.types'
 import { HomeIcon } from './HomeIcon'
 import { Reveal } from './Reveal'
@@ -93,10 +94,11 @@ function SolutionCard({ item, index }: { item: SolutionItem; index: number }) {
 export function SolutionsSection() {
   const { t } = useTranslation()
   const { solutions } = t.home
-  const { data, isPending } = useSolutions()
+  const { ref, isNear } = useNearViewport<HTMLElement>()
+  const { data, isPending } = useSolutions(isNear)
 
   return (
-    <section id="solutions" className="pb-16 sm:pb-24">
+    <section ref={ref} id="solutions" className="pb-16 sm:pb-24">
       <Container className="space-y-8">
         <Reveal>
           <SectionHeading title={solutions.title} subtitle={solutions.subtitle} />

@@ -1,0 +1,396 @@
+/* Styles of the shop pages (library, cart, orders, custom request). */
+
+:root {
+  --brand-purple: #3b1d55;
+  --brand-yellow: #ffcc09;
+  --brand-neutral: #f2f4fa;
+  --purple-deep: #2a1340;
+  --purple-soft: #5e4c73;
+  --purple-muted: #7d6d90;
+  --yellow-dark: #e6b800;
+  --yellow-soft: #fff6cc;
+  --neutral-line: #e0e4f0;
+  --neutral-input: #d5dbec;
+  --brand-dark: var(--yellow-dark);
+  --brand-darker: var(--brand-purple);
+  --brand-soft: var(--yellow-soft);
+  --ink: var(--brand-purple);
+  --ink-soft: var(--purple-soft);
+  --surface: var(--brand-neutral);
+  --line: var(--neutral-line);
+  --gold: var(--brand-yellow);
+  --gold-dark: var(--yellow-dark);
+  --navy: var(--brand-purple);
+  --navy-soft: #51396b;
+  --sand: var(--brand-neutral);
+  --cream: var(--yellow-soft);
+  --ivory: #fffbe6;
+  --hairline: var(--neutral-line);
+  --popover: #ffffff;
+  --popover-foreground: var(--brand-purple);
+  --accent: var(--yellow-soft);
+  --accent-foreground: var(--brand-purple);
+  --destructive-foreground: #ffffff;
+}
+
+@theme inline {
+  --color-gold: var(--gold);
+  --color-gold-dark: var(--gold-dark);
+  --color-navy: var(--navy);
+  --color-navy-soft: var(--navy-soft);
+  --color-sand: var(--sand);
+  --color-cream: var(--cream);
+  --color-ivory: var(--ivory);
+  --color-hairline: var(--hairline);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-brand-purple: var(--brand-purple);
+  --color-brand-yellow: var(--brand-yellow);
+  --color-brand-neutral: var(--brand-neutral);
+}
+
+/* Brand pattern behind the shop pages, in light and dark. */
+.shop-scope {
+  position: relative;
+  isolation: isolate;
+}
+
+.shop-scope::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: url('/patterns/pattern-shop.svg') top center / cover no-repeat;
+  opacity: 1; /* pattern strength in light mode: 0 to 1 */
+}
+
+/* Same as the original design: light grey page, pattern stays still while scrolling. */
+html:not(.dark) .shop-scope {
+  background-color: #f5f6fb;
+}
+
+@media (min-width: 768px) {
+  .shop-scope::before {
+    background-attachment: fixed;
+  }
+}
+
+.dark .shop-scope::before {
+  background-image: url('/patterns/pattern-purple.svg');
+  opacity: 0.25;
+}
+
+html[dir='ltr'] .shop-scope :is(.lucide-arrow-left, .lucide-arrow-right) {
+  scale: -1 1;
+}
+
+/* Typography scale — headline: Bold/ExtraBold · subheading: Medium/Bold · body: Regular */
+@layer utilities {
+  .text-display {
+    font-size: clamp(2rem, 4vw, 2.9375rem);
+    line-height: 1.2;
+    font-weight: 800;
+  }
+
+  .text-h1 {
+    font-size: clamp(1.75rem, 3vw, 2.4375rem);
+    line-height: 1.25;
+    font-weight: 800;
+  }
+
+  .text-h2 {
+    font-size: clamp(1.5rem, 2.4vw, 2.0625rem);
+    line-height: 1.3;
+    font-weight: 600;
+  }
+
+  .text-h3 {
+    font-size: clamp(1.25rem, 2vw, 1.6875rem);
+    line-height: 1.35;
+    font-weight: 600;
+  }
+
+  .text-h4 {
+    font-size: clamp(1.0625rem, 1.6vw, 1.4375rem);
+    line-height: 1.4;
+    font-weight: 600;
+  }
+
+  .text-body-lg {
+    font-weight: 400;
+    font-size: 1.1875rem;
+    line-height: 1.6;
+  }
+
+  .text-body {
+    font-weight: 400;
+    font-size: 1rem;
+    line-height: 1.65;
+  }
+
+  .text-caption {
+    font-size: 0.8125rem;
+    line-height: 1.5;
+  }
+}
+
+/* ==========================================================================
+   Motion — one soft page entrance, plus feedback for what the person does.
+   ========================================================================== */
+
+@keyframes page-in {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes toast-in {
+  from { opacity: 0; transform: translateX(-20px) scale(0.96); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes pop {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.25); }
+  100% { transform: scale(1); }
+}
+
+.shop-scope > * {
+  animation: page-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-toast-in {
+  animation: toast-in 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-pop {
+  animation: pop 0.35s ease-out;
+}
+
+/* Hide scrollbars on horizontal chip rows */
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+
+/* ==========================================================================
+   Motion system v2
+   Rules: movement is short (≤ 600ms), eases out, and never hides content from people who
+   prefer reduced motion. Everything below is wrapped in a no-preference query on purpose.
+   ========================================================================== */
+
+@keyframes drop-in {
+  from { opacity: 0; transform: translateY(-8px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes line-in {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes line-out {
+  to { opacity: 0; transform: translateX(-24px); }
+}
+
+@keyframes check-in {
+  from { opacity: 0; transform: scale(0.4) rotate(-20deg); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes bar-up {
+  from { transform: translateY(100%); }
+  to { transform: none; }
+}
+
+@keyframes block-in {
+  from { opacity: 0; transform: translate(14px, 14px) scale(0.92); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Scroll reveal: <Reveal index={n}> adds data-visible when it enters the viewport. */
+  .shop-reveal {
+    opacity: 0;
+    transform: translateY(18px);
+    transition:
+      opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1),
+      transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    transition-delay: calc(var(--i, 0) * 70ms);
+  }
+  .shop-reveal[data-visible='true'] {
+    opacity: 1;
+    transform: none;
+  }
+
+  .animate-drop {
+    animation: drop-in 0.25s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .animate-line-in {
+    animation: line-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation-delay: calc(var(--i, 0) * 80ms);
+  }
+  .animate-line-out {
+    animation: line-out 0.28s ease-in forwards;
+  }
+  .animate-check {
+    animation: check-in 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  }
+  .animate-bar-up {
+    animation: bar-up 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .animate-block-in {
+    animation: block-in 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.25s both;
+  }
+
+  /* Forward arrows nudge in their direction of travel (RTL: towards the left). */
+  a > svg.lucide-arrow-left,
+  button > svg.lucide-arrow-left {
+    transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  a:hover > svg.lucide-arrow-left,
+  button:hover > svg.lucide-arrow-left {
+    transform: translateX(-4px);
+  }
+  a > svg.lucide-arrow-right,
+  button > svg.lucide-arrow-right {
+    transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  a:hover > svg.lucide-arrow-right,
+  button:hover > svg.lucide-arrow-right {
+    transform: translateX(4px);
+  }
+
+  /* Cards lift a little on hover. */
+  .hover-lift {
+    transition:
+      transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 0.3s ease,
+      border-color 0.2s ease;
+  }
+  .hover-lift:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 14px 30px -18px rgb(59 29 85 / 0.35);
+  }
+}
+
+/* ==========================================================================
+   Surfaces used by the order / cart / details pages (soft white cards on the pattern)
+   ========================================================================== */
+@layer components {
+  .pi-card {
+    background: var(--card);
+    border-radius: 12px;
+    box-shadow: 0 1px 2px rgb(59 29 85 / 0.04);
+  }
+  .pi-tint {
+    background: var(--muted);
+    border-radius: 12px;
+  }
+  .pi-btn {
+    display: inline-flex;
+    height: 2.25rem;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border-radius: 4px;
+    padding-inline: 1.5rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    white-space: nowrap;
+    color: var(--foreground);
+    transition: background-color 0.2s, border-color 0.2s;
+  }
+  .pi-btn:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 3px rgb(255 204 9 / 0.6);
+  }
+  .pi-btn-solid {
+    background: var(--brand-yellow);
+    color: #3b1d55;
+  }
+  .pi-btn-solid:hover {
+    background: var(--yellow-dark);
+  }
+  .pi-btn-outline {
+    background: var(--card);
+    border: 1px solid var(--border);
+  }
+  .pi-btn-outline:hover {
+    border-color: var(--brand-purple);
+    background: var(--muted);
+  }
+}
+
+/* ==========================================================================
+   Brand-pure surfaces (cart + product details): only the identity colours from the brand guide —
+   purple #3B1D55, yellow #FFCC09, neutral #F2F4FA — as solid fills. No faded yellows, no greys.
+   ========================================================================== */
+@layer components {
+  .bp-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+  }
+  .bp-note {
+    background: #3b1d55;
+    border-radius: 12px;
+  }
+  .bp-btn {
+    display: inline-flex;
+    height: 2.25rem;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border-radius: 4px;
+    padding-inline: 1.5rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    white-space: nowrap;
+    color: var(--foreground);
+    transition: background-color 0.2s, border-color 0.2s, color 0.2s;
+  }
+  .bp-btn:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 3px rgb(255 204 9 / 0.6);
+  }
+  .bp-btn-outline {
+    background: var(--card);
+    border: 1px solid var(--border);
+  }
+  .bp-btn-outline:hover {
+    background: #3b1d55;
+    color: #f2f4fa;
+  }
+}
+
+/* Soft corners for photos, fields and boxes, like the rest of the site. */
+.shop-scope :is(input:not([type='checkbox'], [type='radio']), select, textarea) {
+  border-radius: var(--radius);
+}
+
+.shop-scope img,
+.shop-scope [class*='aspect-'],
+.shop-scope .overflow-hidden:has(> img, > a > img),
+.shop-scope :is(section, aside, div, dl)[class*='border-border'][class*='bg-card'],
+.shop-scope :is(section, aside, div)[class*='bg-muted'][class*='p-'] {
+  border-radius: 1rem;
+}
+
+/* One font across the whole site: Ruaq Arabic for Arabic, Rubik for English. */
+html[lang='ar'] body .shop-scope,
+html[lang='ar'] body .shop-scope * {
+  font-family: 'Ruaq Arabic', sans-serif !important;
+  letter-spacing: normal !important;
+}
+
+html[lang='en'] body .shop-scope,
+html[lang='en'] body .shop-scope * {
+  font-family: 'Rubik', sans-serif !important;
+}

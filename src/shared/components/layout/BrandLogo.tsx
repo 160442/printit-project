@@ -44,6 +44,8 @@ interface BrandLogoProps {
   animated?: boolean
   /** Force the dark-surface colours (use on purple backgrounds). */
   onBrand?: boolean
+  /** Footer colours: "Print" white, "it" yellow. */
+  whitePrint?: boolean
   className?: string
 }
 
@@ -51,11 +53,16 @@ export function BrandLogo({
   size = 'md',
   onBrand = false,
   animated = false,
+  whitePrint = false,
   className,
 }: BrandLogoProps) {
   const clipId = `logo-it-clip-${useId().replace(/:/g, '')}`
-  const printFill = onBrand ? 'fill-primary' : 'fill-[#3b1c55] dark:fill-primary'
-  const itFill = onBrand ? 'fill-[#f3f4f8]' : 'fill-primary dark:fill-[#f3f4f8]'
+  let printFill = onBrand ? 'fill-primary' : 'fill-[#3b1c55] dark:fill-primary'
+  let itFill = onBrand ? 'fill-[#f3f4f8]' : 'fill-primary dark:fill-[#f3f4f8]'
+  if (whitePrint) {
+    printFill = 'fill-[#f3f4f8]'
+    itFill = 'fill-primary'
+  }
 
   return (
     <svg

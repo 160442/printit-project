@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 import { ArrowLeft } from 'lucide-react'
+import { HomeBackdrop } from '@/features/home'
 import { ROUTES } from '@/shared/lib/routes'
 import { BrandLogo } from '@/shared/components/layout/BrandLogo'
 import { Container } from '@/shared/components/layout/Container'
@@ -21,6 +22,8 @@ export function AuthLayout({ panel, card, children }: AuthLayoutProps) {
 
   return (
     <div className="flex min-h-screen flex-col">
+      <HomeBackdrop />
+
       <header className="border-b bg-card/95">
         <Container className="flex h-16 items-center justify-between gap-4">
           <Link to={ROUTES.home} aria-label={t.auth.backToHome}>

@@ -1,0 +1,34 @@
+import { useMutation, useQuery } from '@tanstack/react-query'
+import { useNavigate } from 'react-router'
+import { useToast } from '@/shop/shared/components/ui/toast'
+import { quoteApi } from '../api/quote.api'
+import { useQuoteStore } from '../store/quote.store'
+import type { QuoteDraft } from '../types'
+
+export function useSubmitQuote() {
+  const navigate = useNavigate()
+  const reset = useQuoteStore((state) => state.reset)
+  const { toast } = useToast()
+
+  return useMutation({
+    mutationFn: (draft: QuoteDraft) => quoteApi.submit(draft),
+    onSuccess: (request) => {
+      reset()
+      toast({ title: 'تم إرسال طلبك', description: 'سيصلك عرض السعر خلال 24 ساعة' })
+      navigate(`/quote/${request.id}`, { replace: true })
+    },
+    onError: (error: Error) => {
+      toast({ title: 'تعذّر إرسال الطلب', description: error.message, variant: 'error' })
+      // The draft and photos stay in memory while the customer signs in.
+      if (error.message === 'سجّل الدخول أولاً ثم أرسل الطلب') navigate('/login')
+    },
+  })
+}
+
+export function useQuote(id: string | undefined) {
+  return useQuery({
+    queryKey: ['quote', id],
+    queryFn: () => quoteApi.getById(id!),
+    enabled: Boolean(id),
+  })
+}

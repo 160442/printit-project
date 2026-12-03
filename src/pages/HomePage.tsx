@@ -10,14 +10,14 @@ import {
 
 export function HomePage() {
   return (
-    <>
-      <HomeBackdrop />
-      <HeroSection />
-      <ServicesSection />
-      <SolutionsSection />
-      <StepsSection />
-      <FeaturedPartsSection />
-      <CtaBanner />
-    </>
+<>
+  <HomeBackdrop />
+  <HeroSection />
+  <ServicesSection />
+  <SolutionsSection />
+  <StepsSection />
+  <FeaturedPartsSection />
+  <CtaBanner />
+</>
   )
 }

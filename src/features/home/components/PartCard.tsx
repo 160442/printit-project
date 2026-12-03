@@ -4,6 +4,7 @@ import { Link } from 'react-router'
 import { useTranslation } from '@/shared/hooks/useTranslation'
 import { ROUTES } from '@/shared/lib/routes'
 import { cn } from '@/shared/lib/utils'
+import { useCartStore } from '@/shop/features/cart/store/cart.store'
 import { useAddToCart } from '../hooks/useHomeData'
 import type { FeaturedPart } from '../types/home.types'
 
@@ -12,10 +13,31 @@ import type { FeaturedPart } from '../types/home.types'
 // On touch screens there is no hover, so the actions stay visible.
 const TOUCH_VISIBLE = '[@media(hover:none)]:translate-y-0 [@media(hover:none)]:opacity-100'
 
-export function PartCard({ part, index }: { part: FeaturedPart; index: number }) {
+// The library product behind each home picture (demo prices).
+const LIBRARY: Record<string, { id: string; price: number }> = {
+  handle: { id: 'PT-01', price: 45 },
+  'pencil-cup': { id: 'PT-02', price: 35 },
+  vase: { id: 'PT-03', price: 55 },
+  gear: { id: 'PT-04', price: 40 },
+  gift: { id: 'PT-05', price: 25 },
+  bracket: { id: 'PT-06', price: 30 },
+}
+
+export function PartCard({ part }: { part: FeaturedPart; index: number }) {
   const { t } = useTranslation()
   const { parts } = t.home
   const { mutate, isPending, isSuccess, isError, reset } = useAddToCart()
+
+  const addToCart = useCartStore((state) => state.add)
+
+  const handleAdd = () =>
+    mutate(part.id, {
+      onSuccess: () => {
+        const product = LIBRARY[part.id]
+        if (!product) return
+        addToCart({ ...product, variantId: `home-${part.id}`, name: part.title, image: part.image })
+      },
+    })
 
   // Show the result for a moment, then go back to the normal button.
   useEffect(() => {
@@ -89,17 +111,17 @@ export function PartCard({ part, index }: { part: FeaturedPart; index: number })
         >
           <Link
             to={ROUTES.library}
-            className="inline-flex h-9 items-center justify-center rounded-lg bg-primary px-3.5 text-xs font-bold text-primary-foreground outline-none transition-colors hover:bg-primary/85 focus-visible:ring-2 focus-visible:ring-white"
+            className="inline-flex h-9 items-center justify-center rounded-lg border border-transparent bg-primary px-3.5 text-xs font-bold text-primary-foreground outline-none transition-all duration-300 hover:border-white/80 hover:bg-primary/85 hover:shadow-md focus-visible:ring-2 focus-visible:ring-white"
           >
             {parts.details}
           </Link>
           <button
             type="button"
             disabled={isPending}
-            onClick={() => mutate(part.id)}
+            onClick={handleAdd}
             aria-live="polite"
             className={cn(
-              'inline-flex h-9 cursor-pointer items-center justify-center gap-1.5 rounded-lg bg-white/95 px-3.5 text-xs font-bold text-brand outline-none transition-colors hover:bg-white focus-visible:ring-2 focus-visible:ring-white disabled:cursor-wait',
+              'inline-flex h-9 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-transparent bg-white/95 px-3.5 text-xs font-bold text-brand outline-none transition-all duration-300 hover:border-primary hover:bg-white hover:shadow-md focus-visible:ring-2 focus-visible:ring-white disabled:cursor-wait',
               isSuccess && 'bg-success text-white hover:bg-success',
               isError && 'bg-destructive text-white hover:bg-destructive',
             )}
