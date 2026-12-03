@@ -1,9 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="-8 -4 156 188">
-  <style>
-    .p { fill: #3b1c55 }
-    .y { fill: #ffcb07 }
-    @media (prefers-color-scheme: dark) { .p { fill: #ffcb07 } .y { fill: #f3f4f8 } }
-  </style>
-  <path class="p" fill-rule="evenodd" d="M1 7A6 6 0 0 1 7 1L97 1A42 42 0 0 1 139 43L139 97A42 42 0 0 1 97 139L45 139L45 174A6 6 0 0 1 39 180L7 180A6 6 0 0 1 1 174ZM47 53A6 6 0 0 1 53 47L86 47A6 6 0 0 1 92 53L92 86A6 6 0 0 1 86 92L53 92A6 6 0 0 1 47 86Z"/>
-  <rect class="y" x="75" y="146" width="64" height="34" rx="6"/>
-</svg>

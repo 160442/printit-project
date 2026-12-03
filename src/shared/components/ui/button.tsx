@@ -1,6 +1,6 @@
 import { Button as ButtonPrimitive } from '@base-ui/react/button'
 import { cn } from '@/shared/lib/utils'
-import { buttonVariants, type ButtonVariantProps } from './buttonVariants'
+import { buttonVariants, type ButtonVariantProps } from './button-variants'
 
 type ButtonProps = ButtonPrimitive.Props & ButtonVariantProps
 

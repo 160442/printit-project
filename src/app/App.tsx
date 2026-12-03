@@ -1,4 +1,4 @@
-import { ErrorBoundary } from './ErrorBoundary'
+import { ErrorBoundary } from './error-boundary'
 import { AppProviders } from './providers'
 import { AppRouter } from './router'
 
