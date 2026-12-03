@@ -1,11 +1,11 @@
 import { ArrowLeft } from 'lucide-react'
 import { Link } from 'react-router'
 import { Container } from '@/shared/components/layout/Container'
-import { buttonVariants } from '@/shared/components/ui/buttonVariants'
 import { useTranslation } from '@/shared/hooks/useTranslation'
 import { ROUTES } from '@/shared/lib/routes'
 import { cn } from '@/shared/lib/utils'
 import { useFeaturedParts } from '../hooks/useHomeData'
+import { useNearViewport } from '../hooks/useNearViewport'
 import { PartCard } from './PartCard'
 import { Reveal } from './Reveal'
 import { SectionHeading } from './SectionHeading'
@@ -19,11 +19,12 @@ import { SectionSkeleton } from './SectionSkeleton'
 export function FeaturedPartsSection() {
   const { t } = useTranslation()
   const { parts } = t.home
-  const { data, isPending } = useFeaturedParts()
+  const { ref, isNear } = useNearViewport<HTMLElement>()
+  const { data, isPending } = useFeaturedParts(isNear)
 
   return (
-    <section className="py-16 sm:py-24">
-      <Container className="space-y-8">
+    <section ref={ref} className="pt-10 pb-6 sm:pt-14 sm:pb-8">
+      <Container className="max-w-4xl space-y-6 sm:space-y-8">
         <Reveal>
           <SectionHeading
             title={parts.title}
@@ -31,7 +32,9 @@ export function FeaturedPartsSection() {
             action={
               <Link
                 to={ROUTES.library}
-                className={cn(buttonVariants({ variant: 'outline', size: 'sm' }), 'group')}
+                className={cn(
+                  'group inline-flex items-center gap-2 border-b border-foreground/40 pb-1.5 text-xs font-bold transition-colors hover:border-foreground sm:min-w-44',
+                )}
               >
                 {parts.all}
                 <ArrowLeft className="transition-transform rtl:group-hover:-translate-x-1 ltr:-scale-x-100 ltr:group-hover:translate-x-1" />
