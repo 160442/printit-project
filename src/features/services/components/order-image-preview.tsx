@@ -16,6 +16,9 @@ export function OrderImagePreview({
       <img
         src={url ?? undefined}
         alt={`صورة القطعة ${number}`}
+        width={112}
+        height={96}
+        decoding="async"
         className="h-24 w-28 rounded-sm bg-white object-cover"
       />
       <button

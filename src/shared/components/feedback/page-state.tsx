@@ -1,4 +1,4 @@
-import { getErrorMessage } from '@/api'
+import { getErrorMessage } from '@/api/errors'
 import { Alert } from '@/shared/components/ui/alert'
 import { Button } from '@/shared/components/ui/button'
 

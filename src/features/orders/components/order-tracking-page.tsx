@@ -68,6 +68,8 @@ export function OrderTrackingPage() {
               alt={order.title}
               width={432}
               height={238}
+              loading="lazy"
+              decoding="async"
               className="mb-6 aspect-[432/238] w-full object-cover"
             />
           )}

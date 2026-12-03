@@ -9,6 +9,10 @@ function ReviewImage({ file, number }: { file: File; number: number }) {
       <img
         src={url ?? undefined}
         alt={`${COPY.imageAlt} ${number}`}
+        width={160}
+        height={160}
+        loading="lazy"
+        decoding="async"
         className="size-40 rounded-sm bg-white object-cover"
       />
     </li>

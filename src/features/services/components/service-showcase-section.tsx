@@ -35,7 +35,8 @@ export function ServiceShowcaseSection({
         alt={imageAlt}
         width={568}
         height={288}
-        loading="lazy"
+        loading={featured ? 'eager' : 'lazy'}
+        fetchPriority={featured ? 'high' : 'auto'}
         decoding="async"
         className={cn(
           'aspect-[568/288] w-full max-w-full object-cover lg:min-w-0 lg:flex-1 lg:basis-0 lg:max-w-[568px]',

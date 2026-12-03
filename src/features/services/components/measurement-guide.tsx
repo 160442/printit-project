@@ -22,8 +22,8 @@ export function MeasurementGuide() {
           <polygon points="0,47.6 127,62.9 127,182.6 0,167.3" fill="url(#box-left)" />
           <polygon points="127,62.9 144.6,58.1 144.6,177.9 127,182.6" fill="#2a1340" />
         </svg>
-        <img src={ribbonImage} alt="" className="absolute inset-x-0 bottom-0 w-full" />
-        <img src={bowImage} alt="" className="absolute -top-2 left-1/2 w-[75%] -translate-x-1/2" />
+        <img src={ribbonImage} alt="" loading="lazy" decoding="async" className="absolute inset-x-0 bottom-0 w-full" />
+        <img src={bowImage} alt="" loading="lazy" decoding="async" className="absolute -top-2 left-1/2 w-[75%] -translate-x-1/2" />
       </div>
     </div>
   )
