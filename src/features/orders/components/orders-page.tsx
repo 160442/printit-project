@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 import { useOrders, type OrderView } from '@/api'
 import { PageError, PageLoading } from '@/shared/components/feedback/page-state'
+import { MyRequests } from '@/shop/features/quote/components/MyRequests'
 import { cn } from '@/shared/lib/utils'
 import { ORDERS_COPY as COPY } from '../constants/orders'
 import { ORDERS_ROUTES } from '../routes'
@@ -58,6 +59,9 @@ export function OrdersPage() {
       </header>
 
       <div className="mt-8 space-y-6">
+        {/* Custom requests (photos → review → quote) live here until the quote is accepted. */}
+        <MyRequests />
+
         <Card label={COPY.current}>
           <h2 className="text-2xl leading-[1.45] font-bold">
             {COPY.current} · {current.length}

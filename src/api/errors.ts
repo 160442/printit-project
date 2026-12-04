@@ -26,6 +26,10 @@ const MESSAGES_BY_CODE: Record<string, string> = {
   DECISION_CONFLICT: 'تم اتخاذ قرار على هالعرض من قبل.',
   PAYMENT_CONFLICT: 'في عملية دفع جارية لهالطلب. استنى شوي وحاول مجدداً.',
   IDEMPOTENCY_KEY_REUSED: 'تعذّرت إعادة محاولة الدفع. أعد تحميل الصفحة.',
+  INSUFFICIENT_STOCK: 'الكمية المطلوبة أكبر من المتوفر. عدّل الكمية في السلة.',
+  VARIANT_NOT_ORDERABLE: 'إحدى القطع في سلتك لم تعد متاحة. احذفها من السلة وحاول مجدداً.',
+  UNAUTHORIZED: 'لازم تسجّل دخولك أولاً.',
+  FORBIDDEN: 'ما عندك صلاحية لهالعملية.',
 }
 
 const MESSAGES_BY_STATUS: Record<number, string> = {
@@ -90,5 +94,15 @@ export function toApiError(error: unknown): ApiError {
 }
 
 export function getErrorMessage(error: unknown): string {
+  return toApiError(error).userMessage
+}
+
+/**
+ * Like `getErrorMessage`, but a plain `Error` thrown by our own code keeps its own
+ * (already user-facing) message instead of the generic fallback.
+ */
+export function getErrorText(error: unknown): string {
+  if (error instanceof ApiError || axios.isAxiosError(error)) return toApiError(error).userMessage
+  if (error instanceof Error && error.message) return error.message
   return toApiError(error).userMessage
 }

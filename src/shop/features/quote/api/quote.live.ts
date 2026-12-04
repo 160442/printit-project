@@ -51,6 +51,10 @@ export async function createCustomRequest(draft: QuoteDraft) {
       .filter(([, value]) => Number(value) > 0),
   )
 
+  if (Object.values(measurements).some((value) => Number(value) > 2000)) {
+    throw new Error('القياسات يجب ألا تتجاوز 2000 مم')
+  }
+
   const form = new FormData()
   form.append('type', 'BROKEN_PART')
   form.append('title', draft.usage.trim().slice(0, 180))
@@ -81,7 +85,8 @@ export async function createCustomRequest(draft: QuoteDraft) {
 
 export const liveQuoteApi = {
   listRequests: async () =>
-    (await apiClient.get<{ data: CustomRequest[] }>('/custom-requests')).data.data,
+    (await apiClient.get<{ data: CustomRequest[] }>('/custom-requests', { params: { limit: 100 } }))
+      .data.data,
   getRequest: async (id: string) => (await apiClient.get<CustomRequest>(`/custom-requests/${id}`)).data,
   getQuote: async (id: string) => (await apiClient.get<LiveQuote>(`/quotes/${id}`)).data,
   previewShipping: async (id: string) =>

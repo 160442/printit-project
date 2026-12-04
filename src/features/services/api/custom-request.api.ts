@@ -20,6 +20,7 @@ export async function createCustomRequest(
   const response = await apiClient.post<CustomRequest>(
     BASE_URL,
     formData,
+    { timeout: 60_000 },
   );
 
   return response.data;
@@ -54,6 +55,7 @@ export async function resubmitCustomRequest(
   const response = await apiClient.patch<CustomRequest>(
     `${BASE_URL}/${id}`,
     formData,
+    { timeout: 60_000 },
   );
 
   return response.data;

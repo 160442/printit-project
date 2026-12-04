@@ -9,7 +9,8 @@ import { getApiErrorCode } from '@/shared/lib/apiError'
  */
 const clientConfig = {
   baseURL: env.apiUrl,
-  timeout: 10_000,
+  // Render's free tier can take a while to wake up, and photo uploads are large.
+  timeout: 30_000,
   withCredentials: true,
 }
 

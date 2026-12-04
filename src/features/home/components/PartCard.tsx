@@ -33,6 +33,10 @@ export function PartCard({ part }: { part: FeaturedPart; index: number }) {
   const handleAdd = () =>
     mutate(part.id, {
       onSuccess: () => {
+        if (part.variantId && part.price !== undefined) {
+          addToCart({ id: part.id, variantId: part.variantId, price: part.price, name: part.title, image: part.image })
+          return
+        }
         const product = LIBRARY[part.id]
         if (!product) return
         addToCart({ ...product, variantId: `home-${part.id}`, name: part.title, image: part.image })

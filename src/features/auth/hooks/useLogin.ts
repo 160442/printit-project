@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router'
+import { useLocation, useNavigate, type Location } from 'react-router'
 import { useTranslation } from '@/shared/hooks/useTranslation'
 import { useAsyncAction } from '@/shared/hooks/useAsyncAction'
 import { getApiErrorCode, resolveApiError } from '@/shared/lib/apiError'
@@ -15,6 +15,7 @@ import type { LoginInput } from '../types/auth.types'
  */
 export function useLogin() {
   const navigate = useNavigate()
+  const from = (useLocation().state as { from?: Location } | null)?.from
   const { t } = useTranslation()
   const setUser = useAuthStore((state) => state.setUser)
   const [unverifiedEmail, setUnverifiedEmail] = useState<string | null>(null)
@@ -33,7 +34,7 @@ export function useLogin() {
         const user = await authApi.login(input)
         resetCsrfToken() // the session changed, so the old token is void
         setUser(user)
-        navigate(ROUTES.home, { replace: true })
+        navigate(from ?? ROUTES.home, { replace: true })
       } catch (err) {
         if (getApiErrorCode(err) !== 'EMAIL_NOT_VERIFIED') throw err
         await authApi.resendOtp(input.email)

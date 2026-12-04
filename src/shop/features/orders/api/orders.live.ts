@@ -1,3 +1,5 @@
+import { cancelOrder } from '@/api/endpoints/orders.api'
+import { createPaymentAttempt } from '@/api/endpoints/payments.api'
 import { apiClient } from '@/shared/lib/axios'
 import { trackingFor } from '@/shop/shared/mocks/data'
 import type { Order, OrderStatus } from '@/shop/shared/types'
@@ -13,7 +15,13 @@ interface ApiOrder {
     | 'SHIPPED'
     | 'DELIVERED'
     | 'CANCELLED'
-  items: Array<{ title: string; quantity: number; unitPrice: string; material: string | null }>
+  items: Array<{
+    title: string
+    quantity: number
+    unitPrice: string
+    material?: string | null
+    color?: string | null
+  }>
   shippingAddress: { recipientName: string; city: string; details: string }
   total: string
   createdAt: string
@@ -47,7 +55,7 @@ function toOrder(order: ApiOrder): Order {
       quantity: item.quantity,
       price: Number(item.unitPrice),
     })),
-    specLines: [first?.material ?? ''].filter(Boolean),
+    specLines: [[first?.color, first?.material].filter(Boolean).join(' · ')].filter(Boolean),
     listSpec: pending ? 'بانتظار الدفع' : undefined,
     customerName: order.shippingAddress.recipientName,
     address: `${order.shippingAddress.city}، ${order.shippingAddress.details}`,
@@ -57,16 +65,15 @@ function toOrder(order: ApiOrder): Order {
 }
 
 export const liveOrdersApi = {
-  list: async () => (await apiClient.get<{ data: ApiOrder[] }>('/orders')).data.data.map(toOrder),
+  list: async () => (await apiClient.get<{ data: ApiOrder[] }>('/orders', { params: { limit: 100 } })).data.data.map(toOrder),
   getById: async (id: string) => toOrder((await apiClient.get<ApiOrder>(`/orders/${id}`)).data),
   getTracking: async (id: string) => trackingFor((await liveOrdersApi.getById(id)).status),
+  /** Customer cancel: allowed only while the order is PENDING_PAYMENT. */
+  cancel: async (id: string) => toOrder(await cancelOrder(id)),
   /** The backend only has a test payment. */
   pay: async (id: string) => {
-    const { data } = await apiClient.post<{ order: ApiOrder }>(
-      `/orders/${id}/payment-attempts`,
-      { testScenario: 'SUCCESS' },
-      { headers: { 'Idempotency-Key': crypto.randomUUID() } },
-    )
-    return toOrder(data.order)
+    // Same logical payment as checkout, so the same key: retrying never pays twice.
+    const { order } = await createPaymentAttempt(id, `pay-${id}`, 'SUCCESS')
+    return toOrder(order)
   },
 }

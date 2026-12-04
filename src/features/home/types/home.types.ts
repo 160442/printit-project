@@ -49,6 +49,9 @@ export interface FeaturedPart {
   image: string
   /** width / height of the picture, used to reserve its space before it loads. */
   ratio: number
+  /** Real catalog product: the variant added to the cart and its price (live mode only). */
+  variantId?: string
+  price?: number
 }
 
 export interface CartAddition {

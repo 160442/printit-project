@@ -1,5 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { Link, useParams } from 'react-router'
+import { getErrorText } from '@/api/errors'
 import { liveOrdersApi } from '@/shop/features/orders/api/orders.live'
 import { Container, PageHeading } from '@/shop/shared/components/layout'
 import { ORDER_STATUS_META, TrackingSummary, TrackingTimeline, useOrder, useTracking } from '@/shop/features/orders'
@@ -14,6 +15,11 @@ export function TrackingPage() {
   const queryClient = useQueryClient()
   const pay = useMutation({
     mutationFn: () => liveOrdersApi.pay(id!),
+    onSuccess: () => queryClient.invalidateQueries(),
+  })
+
+  const cancel = useMutation({
+    mutationFn: () => liveOrdersApi.cancel(id!),
     onSuccess: () => queryClient.invalidateQueries(),
   })
 
@@ -45,9 +51,25 @@ export function TrackingPage() {
         </p>
 
         {order.awaitingPayment && (
-          <Button className="mt-4" disabled={pay.isPending} onClick={() => pay.mutate()}>
-            ادفع الآن (دفع تجريبي)
-          </Button>
+          <div className="mt-4 space-y-2">
+            <div className="flex flex-wrap gap-2">
+              <Button disabled={pay.isPending || cancel.isPending} onClick={() => pay.mutate()}>
+                ادفع الآن (دفع تجريبي)
+              </Button>
+              <Button
+                variant="outline"
+                disabled={pay.isPending || cancel.isPending}
+                onClick={() => cancel.mutate()}
+              >
+                إلغاء الطلب
+              </Button>
+            </div>
+            {(pay.isError || cancel.isError) && (
+              <p className="text-sm text-destructive" role="alert">
+                {getErrorText(pay.error ?? cancel.error)}
+              </p>
+            )}
+          </div>
         )}
 
         <div className="mt-8 grid items-start gap-5 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">

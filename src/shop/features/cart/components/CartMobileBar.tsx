@@ -1,7 +1,7 @@
 import { Link } from 'react-router'
 import { ArrowLeft } from 'lucide-react'
 import { useAnimatedNumber } from '@/shop/shared/hooks'
-import { CATALOG_SHIPPING_FEE, formatLs } from '../config'
+import { CATALOG_SHIPPING_FEE, SHIPPING_PENDING_LABEL, formatLs } from '../config'
 import { selectCartTotal, useCartStore } from '../store/cart.store'
 
 /** Phones: the total and the checkout button stay within thumb reach while the list scrolls. */
@@ -12,7 +12,7 @@ export function CartMobileBar() {
   return (
     <div className="animate-bar-up fixed inset-x-0 bottom-0 z-30 flex items-center justify-between gap-4 border-t border-border/10 bg-muted p-3 lg:hidden">
       <div>
-        <p className="text-xs text-foreground">الإجمالي مع التوصيل</p>
+        <p className="text-xs text-foreground">{SHIPPING_PENDING_LABEL ? 'المجموع قبل التوصيل' : 'الإجمالي مع التوصيل'}</p>
         <p className="text-lg font-extrabold text-foreground">{formatLs(total)}</p>
       </div>
       <Link

@@ -23,12 +23,17 @@ export function PhotoUploader({
   }, [])
 
   const upload = (file: File) => {
-    if (!file.type.startsWith('image/')) {
-      toast({ title: 'نوع الملف غير مدعوم', description: 'ارفع صورة بصيغة JPG أو PNG', variant: 'error' })
+    // Backend limits: 1–5 photos, JPEG/PNG/WebP, 10 MiB each.
+    if (photos.length >= 5) {
+      toast({ title: 'وصلت للحد الأقصى', description: 'خمس صور كحد أقصى', variant: 'error' })
       return
     }
-    if (file.size > 5 * 1024 * 1024) {
-      toast({ title: 'الملف كبير جداً', description: 'الحد الأقصى 5 ميجابايت', variant: 'error' })
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+      toast({ title: 'نوع الملف غير مدعوم', description: 'ارفع صورة بصيغة JPG أو PNG أو WEBP', variant: 'error' })
+      return
+    }
+    if (file.size > 10 * 1024 * 1024) {
+      toast({ title: 'الملف كبير جداً', description: 'الحد الأقصى 10 ميجابايت', variant: 'error' })
       return
     }
     if (photos.includes(file.name)) {
@@ -89,7 +94,7 @@ export function PhotoUploader({
           <UploadCloud className="size-6" />
         </span>
         <span className="text-sm font-bold text-foreground">اسحب الصورة هنا أو اضغط للاختيار</span>
-        <span className="mt-1 text-caption text-muted-foreground">JPG أو PNG أو WEBP · حتى 5 ميجابايت</span>
+        <span className="mt-1 text-caption text-muted-foreground">JPG أو PNG أو WEBP · حتى 10 ميجابايت · 5 صور كحد أقصى</span>
       </label>
 
       {uploading && (

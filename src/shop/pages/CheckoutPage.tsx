@@ -2,6 +2,9 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, useWatch } from 'react-hook-form'
 import { z } from 'zod'
 import { Landmark, ShoppingBag } from 'lucide-react'
+import { Navigate, useLocation } from 'react-router'
+import { useAuthStore } from '@/features/auth'
+import { env } from '@/shared/lib/env'
 import { Container } from '@/shop/shared/components/layout'
 import { selectCartTotal, useCartStore } from '@/shop/features/cart'
 import { CheckoutSummary, PaymentMethodPicker, useCheckout } from '@/shop/features/orders'
@@ -76,6 +79,9 @@ export function CheckoutPage() {
   const items = useCartStore((state) => state.items)
   const subtotal = useCartStore(selectCartTotal)
   const checkout = useCheckout()
+  const location = useLocation()
+  const user = useAuthStore((state) => state.user)
+  const isInitializing = useAuthStore((state) => state.isInitializing)
 
   const form = useForm<CheckoutValues>({
     resolver: zodResolver(checkoutSchema),
@@ -94,6 +100,11 @@ export function CheckoutPage() {
     },
   })
   const paymentMethod = useWatch({ control: form.control, name: 'paymentMethod' })
+
+  // With the real backend the order belongs to a signed-in customer (cart is kept meanwhile).
+  if (!env.useMockApi && !user) {
+    return isInitializing ? null : <Navigate to="/login" replace state={{ from: location }} />
+  }
 
   if (items.length === 0 || subtotal === 0) {
     return (

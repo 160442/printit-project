@@ -1,6 +1,8 @@
 import { useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { PackageSearch } from 'lucide-react'
+import { env } from '@/shared/lib/env'
+import { getErrorText } from '@/api/errors'
 import { Container } from '@/shop/shared/components/layout'
 import { Reveal } from '@/shop/shared/components/motion/Reveal'
 import { EmptyState } from '@/shop/shared/components/ui/empty-state'
@@ -24,7 +26,7 @@ export function ProductsPage() {
   const setKind = (value: PartKind | '') => setSearchParams(value ? { kind: value } : {}, { replace: true })
   const [sort, setSort] = useState<PartSort>('recommended')
 
-  const { data = [], isLoading } = useParts({ search, kinds: kind ? [kind] : [] })
+  const { data = [], isLoading, isError, error, refetch } = useParts({ search, kinds: kind ? [kind] : [] })
 
   const parts = useMemo(
     () => (sort === 'name' ? [...data].sort((a, b) => a.name.localeCompare(b.name, 'ar')) : data),
@@ -36,9 +38,11 @@ export function ProductsPage() {
       <Container className="pt-10 pb-16 sm:pt-14 sm:pb-20">
         <p className="text-xs text-muted-foreground">مكتبة Print It</p>
         <h1 className="mt-3 text-4xl font-extrabold leading-tight text-foreground sm:text-5xl">قطع جاهزة لأفكارك.</h1>
-        <p className="mt-6 border-s-4 border-[#ffcc09] ps-3 text-xs leading-relaxed text-foreground">
-          مجموعة عرض توضيحية، وليست متوفرة فعلياً. الأسعار والتوافر يُحدَّدان بعد مراجعة الطلب.
-        </p>
+        {env.useMockApi && (
+          <p className="mt-6 border-s-4 border-[#ffcc09] ps-3 text-xs leading-relaxed text-foreground">
+            مجموعة عرض توضيحية، وليست متوفرة فعلياً. الأسعار والتوافر يُحدَّدان بعد مراجعة الطلب.
+          </p>
+        )}
 
         <div className="mt-8">
           <PartsToolbar
@@ -65,6 +69,13 @@ export function ProductsPage() {
                   <Skeleton className="mt-2 h-5 w-3/5" />
                 </div>
               ))}
+            </div>
+          ) : isError ? (
+            <div className="space-y-3 text-sm text-foreground" role="alert">
+              <p>تعذّر تحميل المكتبة: {getErrorText(error)}</p>
+              <button type="button" className="pi-btn pi-btn-outline btn-effect--sweep" onClick={() => void refetch()}>
+                إعادة المحاولة
+              </button>
             </div>
           ) : parts.length === 0 ? (
             <EmptyState

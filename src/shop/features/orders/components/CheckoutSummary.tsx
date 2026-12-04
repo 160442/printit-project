@@ -1,4 +1,4 @@
-import { CATALOG_SHIPPING_FEE, formatLs, selectCartTotal, useCartStore } from '@/shop/features/cart'
+import { CATALOG_SHIPPING_FEE, SHIPPING_PENDING_LABEL, formatLs, selectCartTotal, useCartStore } from '@/shop/features/cart'
 import { Button } from '@/shop/shared/components/ui/button'
 import { Spinner } from '@/shop/shared/components/ui/spinner'
 
@@ -24,8 +24,8 @@ export function CheckoutSummary({ formId, pending }: CheckoutSummaryProps) {
       label: line.quantity > 1 ? `${line.name} × ${line.quantity}` : line.name,
       value: formatLs(line.price * line.quantity),
     })),
-    { key: 'shipping', label: 'التوصيل', value: formatLs(shipping) },
-    { key: 'total', label: 'الإجمالي', value: formatLs(total) },
+    { key: 'shipping', label: 'التوصيل', value: SHIPPING_PENDING_LABEL ?? formatLs(shipping) },
+    { key: 'total', label: SHIPPING_PENDING_LABEL ? 'المجموع قبل التوصيل' : 'الإجمالي', value: formatLs(total) },
   ]
 
   return (

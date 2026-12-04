@@ -4,7 +4,7 @@ import { liveQuoteApi } from '../api/quote.live'
 
 /** The signed-in customer's custom requests, each linking to its quote. */
 export function MyRequests() {
-  const { data } = useQuery({ queryKey: ['requests'], queryFn: liveQuoteApi.listRequests })
+  const { data } = useQuery({ queryKey: ['requests'], queryFn: liveQuoteApi.listRequests, staleTime: 0 })
   if (!data?.length) return null
 
   return (

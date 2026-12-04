@@ -22,12 +22,18 @@ export function PartCard({ part }: { part: Product }) {
   useEffect(() => () => window.clearTimeout(timer.current), [])
 
   const addToCart = () => {
-    const color = part.colors?.[0]
+    // Real catalog: the cart line is the variant the server will sell (id + price).
+    const variant = part.variants?.find((item) => item.stock > 0)
+    if (part.variants && !variant) {
+      toast({ title: 'غير متوفر حالياً', description: part.name, variant: 'error' })
+      return
+    }
+    const color = variant?.color ?? part.colors?.[0]
     add({
       id: part.id,
-      variantId: color ? `${part.id}-${color}` : part.id,
+      variantId: variant?.id ?? (color ? `${part.id}-${color}` : part.id),
       name: part.name,
-      price: part.price,
+      price: variant?.price ?? part.price,
       subtitle: [color, part.material, part.subtitle].filter(Boolean).join(' · '),
       image: part.image,
     })

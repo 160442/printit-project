@@ -2,7 +2,7 @@
  * Public surface of the API layer. Components and features import ONLY from
  * here (hooks, view models, errors) — never axios, `client` or `endpoints`.
  */
-export { ApiError, getErrorMessage, isApiError } from './errors'
+export { ApiError, getErrorMessage, getErrorText, isApiError } from './errors'
 export { queryKeys } from './hooks/keys'
 export { useCheckoutSummary, usePlaceOrder } from './hooks/use-checkout'
 export type { PlaceOrderInput } from './hooks/use-checkout'

@@ -12,7 +12,7 @@ export async function getQuote(id: string): Promise<QuoteDto> {
   return data
 }
 
-/** ASSUMPTION: preview path — confirm against swagger.yaml. */
+/** GET /quotes/{id}/shipping-preview (confirmed in swagger.yaml). */
 export async function previewQuoteShipping(id: string): Promise<QuoteShippingPreviewDto> {
   const { data } = await apiClient.get<QuoteShippingPreviewDto>(`/quotes/${id}/shipping-preview`)
   return data

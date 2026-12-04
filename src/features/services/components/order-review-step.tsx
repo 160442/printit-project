@@ -1,4 +1,7 @@
 import { useState } from 'react'
+import { useLocation, useNavigate } from 'react-router'
+import { getErrorText, toApiError } from '@/api/errors'
+import { ROUTES } from '@/shared/lib/routes'
 import { Alert } from '@/shared/components/ui/alert'
 import { ORDER_FLOW_COPY } from '../constants/order-steps'
 import { ORDER_REVIEW_COPY as COPY } from '../constants/order-review'
@@ -23,21 +26,27 @@ export function OrderReviewStep({
   const measurements = useOrderDraftStore((state) => state.measurements)
   const specifications = useOrderDraftStore((state) => state.specifications)
   const createRequest = useCreateCustomRequest()
-  const [failed, setFailed] = useState(false)
+  const [failure, setFailure] = useState<string | null>(null)
+  const navigate = useNavigate()
+  const location = useLocation()
 
   const summary = buildOrderReviewSummary({ type, measurements, specifications })
 
   async function handleSubmit() {
     if (createRequest.isPending) return
-    setFailed(false)
+    setFailure(null)
     try {
       const created = await createRequest.mutateAsync(
         buildCustomRequestInput({ type, images, measurements, specifications }),
       )
       onSubmitted(created.id)
-    } catch {
-      // The draft stays untouched so the user can retry.
-      setFailed(true)
+    } catch (error) {
+      // The draft stays in memory: after signing in the customer lands back on this step.
+      if (toApiError(error).status === 401) {
+        navigate(ROUTES.login, { state: { from: location } })
+        return
+      }
+      setFailure(`${COPY.submitFailed} (${getErrorText(error)})`)
     }
   }
 
@@ -50,9 +59,9 @@ export function OrderReviewStep({
         <OrderReviewSummary summary={summary} images={images} />
       </div>
 
-      {failed && (
+      {failure && (
         <Alert variant="error" className="mt-6">
-          {COPY.submitFailed}
+          {failure}
         </Alert>
       )}
 

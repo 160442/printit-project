@@ -1,9 +1,11 @@
+import { env } from '@/shared/lib/env'
+
 /**
- * Catalog shipping is a fixed fee decided by the backend (CATALOG_SHIPPING_FEE_MINOR).
- * The frontend never sends prices: this value is only for display until the server
- * returns the real totals from POST /api/v1/orders.
+ * The shipping fee belongs to the server (SHIPPING_FEE_SYP) and no endpoint exposes it before
+ * a catalog order is created. Only the mock mode shows a demo number.
  */
-export const CATALOG_SHIPPING_FEE = 15
+export const CATALOG_SHIPPING_FEE = env.useMockApi ? 15 : 0
+export const SHIPPING_PENDING_LABEL = env.useMockApi ? null : 'يُحتسب عند تأكيد الطلب'
 
 export function formatLs(value: number): string {
   return `${new Intl.NumberFormat('en-US').format(value)} ل.س`

@@ -25,8 +25,13 @@ export function createCustomRequestFormData(
     formData.append("photos", photo);
   });
 
-  if (data.sourceRequestId) {
-    formData.append("sourceRequestId", data.sourceRequestId);
+  // sourceRequestId is not part of the multipart contract (additionalProperties: false).
+  if (data.preferredMaterial) {
+    formData.append("preferredMaterial", data.preferredMaterial);
+  }
+
+  if (data.preferredColor) {
+    formData.append("preferredColor", data.preferredColor);
   }
 
   return formData;

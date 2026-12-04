@@ -50,6 +50,18 @@ export interface Product {
   colors?: string[]
   /** e.g. "3–5 أيام عمل" – shown under the add-to-cart button. */
   leadTime?: string
+  /** Real backend variants (live mode only). When present, the cart uses `variant.id` and `variant.price`. */
+  variants?: ProductVariant[]
+}
+
+/** One orderable variant of a backend catalog product (`POST /orders` takes its `id` as `variantId`). */
+export interface ProductVariant {
+  id: ID
+  color?: string
+  material?: string
+  price: number
+  /** Units in stock; the server re-checks this at checkout. */
+  stock: number
 }
 
 export interface PartFilters {

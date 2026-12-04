@@ -1,31 +1,24 @@
 import axios from 'axios'
+import { env } from '@/shared/lib/env'
+import { apiClient as sessionClient } from '@/shared/lib/axios'
 import { mockAdapter } from './mockAdapter'
 
 /**
- * Real backend: set VITE_API_URL (e.g. https://api.printit.sy/api/v1) in `.env`.
- * Without it the app talks to the in-memory mock adapter, so every screen works today.
+ * The shop uses the SAME HTTP client as the rest of the app (HttpOnly session cookie +
+ * X-CSRF-Token, base URL VITE_API_URL). The in-memory mock is used only when
+ * VITE_USE_MOCK_API=true.
  */
-const API_URL = import.meta.env.VITE_SHOP_API_URL as string | undefined
+export const isMockApi = env.useMockApi
 
-export const isMockApi = !API_URL
-
-export const apiClient = axios.create({
-  baseURL: API_URL ?? '/api',
+const mockClient = axios.create({
+  baseURL: '/api',
   headers: { 'Content-Type': 'application/json' },
 })
+mockClient.defaults.adapter = mockAdapter
 
-if (isMockApi) apiClient.defaults.adapter = mockAdapter
-
-apiClient.interceptors.request.use((config) => {
-  const token = localStorage.getItem('printit.token')
-  if (token) config.headers.Authorization = `Bearer ${token}`
-  return config
-})
-
-apiClient.interceptors.response.use(
+mockClient.interceptors.response.use(
   (response) => response,
   (error: unknown) => {
-    // Prefer the server's own message ({ message }) when the real API answers with one.
     const serverMessage = axios.isAxiosError<{ message?: string }>(error)
       ? error.response?.data?.message
       : undefined
@@ -34,3 +27,5 @@ apiClient.interceptors.response.use(
     return Promise.reject(new Error(message))
   },
 )
+
+export const apiClient = isMockApi ? mockClient : sessionClient

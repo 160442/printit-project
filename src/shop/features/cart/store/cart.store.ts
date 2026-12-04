@@ -33,7 +33,7 @@ export const useCartStore = create<CartState>()(
           if (existing) {
             return {
               items: state.items.map((line) =>
-                lineKey(line) === key ? { ...line, quantity: line.quantity + quantity } : line,
+                lineKey(line) === key ? { ...line, quantity: Math.min(100, line.quantity + quantity) } : line,
               ),
             }
           }
@@ -56,7 +56,7 @@ export const useCartStore = create<CartState>()(
       setQuantity: (key, quantity) =>
         set((state) => ({
           items: state.items.map((line) =>
-            lineKey(line) === key ? { ...line, quantity: Math.max(1, quantity) } : line,
+            lineKey(line) === key ? { ...line, quantity: Math.min(100, Math.max(1, quantity)) } : line,
           ),
         })),
       clear: () => set({ items: [] }),

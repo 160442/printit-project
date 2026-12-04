@@ -1,6 +1,8 @@
 import { useState, type FormEvent } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link, useNavigate, useParams } from 'react-router'
+import { getErrorText } from '@/api/errors'
+import { resubmitCustomRequest } from '@/features/services/api/custom-request.api'
 import { liveOrdersApi } from '@/shop/features/orders/api/orders.live'
 import { liveQuoteApi, type ShippingAddress } from '@/shop/features/quote/api/quote.live'
 import { Container, PageHeading } from '@/shop/shared/components/layout'
@@ -16,6 +18,56 @@ const FIELDS: Array<{ name: keyof ShippingAddress; label: string; min: number }>
   { name: 'details', label: 'الشارع ورقم البناء', min: 4 },
 ]
 
+/** NEEDS_INFO: the customer completes the details and sends the request back (PATCH multipart). */
+function ResubmitForm({ id }: { id: string }) {
+  const queryClient = useQueryClient()
+  const [description, setDescription] = useState('')
+  const [photos, setPhotos] = useState<File[]>([])
+  const resubmit = useMutation({
+    mutationFn: () =>
+      resubmitCustomRequest(id, {
+        status: 'SUBMITTED',
+        description: description.trim() || undefined,
+        photos,
+      }),
+    onSuccess: () => queryClient.invalidateQueries(),
+  })
+
+  return (
+    <form
+      className="pi-card mb-5 max-w-xl space-y-3 p-6 text-sm"
+      onSubmit={(event) => {
+        event.preventDefault()
+        resubmit.mutate()
+      }}
+    >
+      <label className="block space-y-1">
+        <span>الوصف بعد إضافة المعلومات المطلوبة (15 حرفاً على الأقل)</span>
+        <textarea
+          required
+          minLength={15}
+          maxLength={5000}
+          rows={4}
+          className="w-full rounded-md border border-border bg-card p-3"
+          value={description}
+          onChange={(event) => setDescription(event.target.value)}
+        />
+      </label>
+      <label className="block space-y-1">
+        <span>صور إضافية (اختياري، المجموع 5 كحد أقصى)</span>
+        <input
+          type="file"
+          multiple
+          accept="image/jpeg,image/png,image/webp"
+          onChange={(event) => setPhotos(Array.from(event.target.files ?? []))}
+        />
+      </label>
+      {resubmit.isError && <p className="text-destructive" role="alert">{getErrorText(resubmit.error)}</p>}
+      <Button type="submit" disabled={resubmit.isPending}>إعادة إرسال الطلب</Button>
+    </form>
+  )
+}
+
 /** A custom request and its quote, from the real backend. The id is the request id. */
 export function LiveQuotePage() {
   const { id = '' } = useParams<{ id: string }>()
@@ -23,7 +75,7 @@ export function LiveQuotePage() {
   const queryClient = useQueryClient()
   const [address, setAddress] = useState<ShippingAddress>({ recipientName: '', phone: '', city: '', details: '' })
 
-  const request = useQuery({ queryKey: ['request', id], queryFn: () => liveQuoteApi.getRequest(id) })
+  const request = useQuery({ queryKey: ['request', id], queryFn: () => liveQuoteApi.getRequest(id), staleTime: 0 })
   const quoteId = request.data?.quoteId
   const quote = useQuery({
     queryKey: ['live-quote', quoteId],
@@ -78,6 +130,7 @@ export function LiveQuotePage() {
           title={status === 'REJECTED' ? 'تعذّر تنفيذ الطلب' : 'طلبك قيد المراجعة'}
           description={rejectionReason ?? reviewNote ?? 'سيظهر عرض السعر هنا عند تجهيزه.'}
         />
+        {status === 'NEEDS_INFO' && <ResubmitForm id={id} />}
         <Button render={<Link to="/orders" />}>طلباتي</Button>
       </Container>
     )
@@ -103,6 +156,7 @@ export function LiveQuotePage() {
           </>
         )}
         {!canDecide && <p>{data.status === 'ACCEPTED' ? 'تم قبول العرض' : 'العرض لم يعد متاحاً'}</p>}
+        {data.status === 'ACCEPTED' && <Link to="/orders" className="underline">متابعة الطلب من طلباتي</Link>}
       </section>
 
       {canDecide && (
@@ -118,7 +172,9 @@ export function LiveQuotePage() {
               />
             </label>
           ))}
-          {accept.isError && <p className="text-sm text-destructive">تعذّر قبول العرض، حاول مرة أخرى</p>}
+          {(accept.isError || decline.isError) && (
+            <p className="text-sm text-destructive" role="alert">{getErrorText(accept.error ?? decline.error)}</p>
+          )}
           <div className="flex flex-wrap gap-2">
             <Button type="submit" disabled={!shipping.data || accept.isPending}>قبول العرض</Button>
             <Button type="button" variant="outline" disabled={decline.isPending} onClick={() => decline.mutate()}>رفض العرض</Button>

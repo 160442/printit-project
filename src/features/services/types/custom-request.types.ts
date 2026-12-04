@@ -45,7 +45,15 @@ export interface CustomRequest {
   sourceRequestId?: string | null;
 }
 
+export type PreferredMaterial = "PLA" | "PETG" | "TPU" | "OTHER" | "NOT_SURE";
+
+export type PreferredColor =
+  | "BLACK" | "WHITE" | "GRAY" | "RED" | "BLUE" | "GREEN"
+  | "YELLOW" | "SILVER" | "MULTICOLOR" | "OTHER" | "NOT_SURE";
+
 export interface CreateCustomRequestInput {
+  preferredMaterial?: PreferredMaterial;
+  preferredColor?: PreferredColor;
   type: CustomRequestType;
   title: string;
   description: string;

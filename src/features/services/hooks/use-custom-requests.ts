@@ -65,6 +65,7 @@ export function useCreateCustomRequest() {
       queryClient.invalidateQueries({
         queryKey: customRequestKeys.lists(),
       });
+      queryClient.invalidateQueries({ queryKey: ["requests"] });
     },
   });
 }

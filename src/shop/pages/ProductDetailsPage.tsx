@@ -53,29 +53,38 @@ export function ProductDetailsPage() {
     )
   }
 
-  const colors = product.colors?.length ? product.colors : DEFAULT_COLORS
-  const color = pickedColor && colors.includes(pickedColor) ? pickedColor : colors[0]
+  // Real catalog products carry `variants`; the colour picks the variant that is sold.
+  const variants = product.variants ?? []
+  const hasVariants = variants.length > 0
+  const colors = product.colors?.length ? product.colors : hasVariants ? [] : DEFAULT_COLORS
+  const color = colors.length ? (pickedColor && colors.includes(pickedColor) ? pickedColor : colors[0]) : ''
+  const variant = hasVariants ? (variants.find((item) => (item.color ?? '') === color) ?? variants[0]) : undefined
+  const unitPrice = variant?.price ?? product.price
+  const soldOut = variant ? variant.stock <= 0 : false
   const tag = product.badge ?? product.tag
 
   const handleAdd = () => {
+    if (soldOut) return
     add(
       {
         id: product.id,
-        variantId: `${product.id}-${color}`,
+        variantId: variant?.id ?? `${product.id}-${color}`,
         name: product.name,
-        price: product.price,
+        price: unitPrice,
         subtitle: [color, product.material, product.subtitle].filter(Boolean).join(' · '),
         image: product.image,
       },
       qty,
     )
-    toast({ title: 'أُضيفت إلى السلة', description: `${product.name} · ${color}` })
+    toast({ title: 'أُضيفت إلى السلة', description: [product.name, color].filter(Boolean).join(' · ') })
     setAdded(true)
     window.clearTimeout(timer.current)
     timer.current = window.setTimeout(() => setAdded(false), 2200)
   }
 
-  const addLabel = added ? (
+  const addLabel = soldOut ? (
+    <>غير متوفر حالياً</>
+  ) : added ? (
     <>
       <Check key="done" className="animate-check size-4" strokeWidth={3} />
       تمت الإضافة
@@ -90,7 +99,7 @@ export function ProductDetailsPage() {
   const addButtonClass = (extra?: string) =>
     cn(
       'inline-flex h-12 items-center justify-center gap-3 rounded-[4px] px-6 text-sm font-bold transition-colors duration-300 focus-visible:ring-3 focus-visible:ring-[#ffcc09]/60 focus-visible:ring-offset-2 focus-visible:outline-none active:translate-y-px',
-      added ? 'bg-[#3b1d55] text-[#f2f4fa]' : 'btn-effect--stingray',
+      soldOut ? 'cursor-not-allowed bg-muted text-muted-foreground' : added ? 'bg-[#3b1d55] text-[#f2f4fa]' : 'btn-effect--stingray',
       extra,
     )
 
@@ -113,10 +122,10 @@ export function ProductDetailsPage() {
               </header>
 
               <div>
-                <p className="text-3xl font-extrabold text-foreground">{formatLs(product.price)}</p>
+                <p className="text-3xl font-extrabold text-foreground">{formatLs(unitPrice)}</p>
                 <p className="mt-1.5 text-xs text-foreground" aria-live="polite">
                   {qty > 1
-                    ? `الإجمالي لـ ${new Intl.NumberFormat('en-US').format(qty)} قطع: ${formatLs(product.price * qty)} · التوصيل يُحتسب عند الدفع.`
+                    ? `الإجمالي لـ ${new Intl.NumberFormat('en-US').format(qty)} قطع: ${formatLs(unitPrice * qty)} · التوصيل يُحتسب عند الدفع.`
                     : 'سعر القطعة، والتوصيل يُحتسب عند الدفع.'}
                 </p>
               </div>
@@ -133,12 +142,14 @@ export function ProductDetailsPage() {
               )}
 
               <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-4 gap-y-3">
-                <div>
-                  <p className="mb-2.5 text-sm font-bold text-foreground">
-                    اللون: <span className="font-normal text-foreground">{color}</span>
-                  </p>
-                  <ColorSwatches value={color} options={colors} onChange={setPickedColor} />
-                </div>
+                {colors.length > 0 && (
+                  <div>
+                    <p className="mb-2.5 text-sm font-bold text-foreground">
+                      اللون: <span className="font-normal text-foreground">{color}</span>
+                    </p>
+                    <ColorSwatches value={color} options={colors} onChange={setPickedColor} />
+                  </div>
+                )}
                 <div>
                   <p className="mb-2.5 text-sm font-bold text-foreground">الكمية</p>
                   <QuantityStepper value={qty} onChange={setQty} />
@@ -146,7 +157,7 @@ export function ProductDetailsPage() {
               </div>
 
               <div>
-                <button type="button" onClick={handleAdd} className={addButtonClass('hidden w-full lg:inline-flex')} aria-live="polite">
+                <button type="button" onClick={handleAdd} disabled={soldOut} className={addButtonClass('hidden w-full lg:inline-flex')} aria-live="polite">
                   {addLabel}
                 </button>
                 {/* Phones get the same action in the sticky bar below, so the primary button is always reachable. */}
@@ -227,9 +238,9 @@ export function ProductDetailsPage() {
       <div className="animate-bar-up fixed inset-x-0 bottom-0 z-30 flex items-center gap-3 border-t border-border/10 bg-muted p-3 lg:hidden">
         <div className="shrink-0">
           <p className="text-xs text-foreground">السعر</p>
-          <p className="text-base font-extrabold text-foreground">{formatLs(product.price * qty)}</p>
+          <p className="text-base font-extrabold text-foreground">{formatLs(unitPrice * qty)}</p>
         </div>
-        <button type="button" onClick={handleAdd} className={addButtonClass('flex-1')}>
+        <button type="button" onClick={handleAdd} disabled={soldOut} className={addButtonClass('flex-1')}>
           {addLabel}
         </button>
       </div>

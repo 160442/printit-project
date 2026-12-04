@@ -2,7 +2,7 @@ import { Link } from 'react-router'
 import { ArrowLeft } from 'lucide-react'
 import { useAnimatedNumber } from '@/shop/shared/hooks'
 import { cn } from '@/shop/shared/lib/utils'
-import { CATALOG_SHIPPING_FEE, formatLs } from '../config'
+import { CATALOG_SHIPPING_FEE, SHIPPING_PENDING_LABEL, formatLs } from '../config'
 import { lineKey, selectCartTotal, useCartStore } from '../store/cart.store'
 
 export function CartSummary() {
@@ -26,16 +26,16 @@ export function CartSummary() {
         ))}
         <div className="flex justify-between gap-3">
           <dt>التوصيل</dt>
-          <dd>{formatLs(shipping)}</dd>
+          <dd>{SHIPPING_PENDING_LABEL ?? formatLs(shipping)}</dd>
         </div>
       </dl>
 
       <div className="flex items-center justify-between border-t border-border/10 pt-5 text-foreground">
-        <span className="text-sm font-bold">الإجمالي</span>
+        <span className="text-sm font-bold">{SHIPPING_PENDING_LABEL ? 'المجموع قبل التوصيل' : 'الإجمالي'}</span>
         <span className="text-xl font-extrabold">{formatLs(total)}</span>
       </div>
 
-      <p className="text-xs text-foreground">بالليرة السورية، لا توجد رسوم إضافية عند تأكيد الطلب.</p>
+      <p className="text-xs text-foreground">بالليرة السورية، والمبلغ النهائي يظهر بعد تأكيد الطلب.</p>
 
       <Link
         to="/checkout"
