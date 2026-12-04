@@ -119,7 +119,7 @@ export function RegisterForm() {
         <Button
           type="submit"
           size="lg"
-          effect="lift"
+          effect="default"
           className="w-full"
           disabled={isLoading}
         >

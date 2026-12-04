@@ -85,7 +85,6 @@ export function AppRouter() {
               <Route path="confirmation" element={<RequestConfirmationPage />} />
             </Route>
             <Route path="/forgot-password" element={<ForgotPasswordPage />} />
-            <Route path="*" element={<NotFoundPage />} />
           </Route>
 
           {/* خدمات الطلب المخصص، الدفع، طلباتي، التتبع: نفس الخلفية والهيدر والفوتر، وتصميمها كما هو */}
@@ -113,6 +112,13 @@ export function AppRouter() {
         {/* الصفحات المحمية */}
         <Route element={<ProtectedRoute />}>
           {/*  هنا مسارات الصفحات التي تتطلب تسجيل الدخول */}
+        </Route>
+
+        {/* صفحة 404 */}
+        <Route element={<SiteLayout />}>
+          <Route element={<ShopLayout />}>
+            <Route path="*" element={<NotFoundPage />} />
+          </Route>
         </Route>
       </Routes>
     </>
