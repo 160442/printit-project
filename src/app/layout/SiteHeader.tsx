@@ -16,7 +16,10 @@ import { ORDERS_ROUTES } from '@/features/orders/routes'
 
 /* Navbar link styles: the active page is bold and underlined, as in the design. */
 
-const linkClass = 'rounded-lg px-3 py-2 text-sm transition-colors duration-200'
+// whitespace-nowrap: a link never wraps onto two lines ("من نحن", "تتبع الطلب").
+// Slightly tighter between 1024px and 1280px, normal size from xl.
+const linkClass =
+  'whitespace-nowrap rounded-lg px-2 py-2 text-[13px] transition-colors duration-200 xl:px-3 xl:text-sm'
 
 function navLinkClass({ isActive }: { isActive: boolean }) {
   return cn(
@@ -92,7 +95,7 @@ export function SiteHeader() {
       onClick={closeMenu}
       className={cn(
         buttonVariants({ size: 'lg' }),
-        'group h-10 gap-2.5 rounded-lg px-5 text-sm font-bold',
+        'group h-10 gap-2.5 whitespace-nowrap rounded-lg px-4 text-sm font-bold xl:px-5',
       )}
     >
       {t.nav.login}
@@ -101,8 +104,11 @@ export function SiteHeader() {
   )
 
   const userBox = user ? (
-    <div className="flex h-10 items-center gap-2 rounded-lg bg-muted ps-3 pe-1.5">
-      <span className="max-w-32 truncate text-sm font-bold">{user.fullName}</span>
+    <div className="flex h-10 items-center gap-2 rounded-lg bg-muted ps-2 pe-1.5 xl:ps-3">
+      {/* The name only shows from xl: between 1024 and 1280px only the logout icon is shown */}
+      <span className="hidden max-w-32 truncate whitespace-nowrap text-sm font-bold xl:inline">
+        {user.fullName}
+      </span>
       <button
         type="button"
         onClick={() => {
@@ -110,7 +116,7 @@ export function SiteHeader() {
           logout()
         }}
         aria-label={t.nav.logout}
-        title={t.nav.logout}
+        title={`${user.fullName} — ${t.nav.logout}`}
         className="inline-flex size-7 cursor-pointer items-center justify-center rounded-md outline-none transition-colors hover:bg-background focus-visible:ring-2 focus-visible:ring-ring"
       >
         <LogOut className="size-4 rtl:-scale-x-100" />
@@ -137,20 +143,23 @@ export function SiteHeader() {
 
   return (
     <header className="sticky top-0 z-30 border-b bg-card/95 backdrop-blur-sm">
-      <Container className="flex h-[72px] items-center gap-4 lg:h-[76px] lg:gap-5">
+      {/* Same container width as the rest of the project (no max-w override) */}
+      <Container className="flex h-[72px] items-center gap-3 lg:h-[76px] xl:gap-4">
         {/* Brand logo */}
         <Link to={ROUTES.home} aria-label={t.nav.brandAria} onClick={closeMenu} className="shrink-0">
           <BrandLogo size="sm" animated />
         </Link>
 
-        {/* Desktop navigation */}
-        <nav className="hidden items-center gap-1 lg:flex">{navItems}</nav>
+        {/* Desktop navigation: gap-0 below xl, gap-0.5 from xl */}
+        <nav className="hidden items-center lg:flex xl:gap-0.5">{navItems}</nav>
 
         {/* Actions: pushed to the opposite edge. Order (RTL): theme, language, login, cart */}
-        <div className="ms-auto flex items-center gap-2 lg:gap-3">
-          <div className="hidden items-center gap-3 lg:flex">
+        <div className="ms-auto flex items-center gap-2">
+          <div className="hidden items-center gap-2 lg:flex">
             <ThemeToggle />
-            <LanguageMenu />
+            {/* Between 1024 and 1280px the language name is hidden (flag + chevron stay).
+                The selector targets only the trigger button's label, not the dropdown items. */}
+            <LanguageMenu className="lg:max-xl:[&>button>span]:hidden" />
             {isInitializing ? null : (userBox ?? loginButton)}
           </div>
 
