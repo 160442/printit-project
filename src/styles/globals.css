@@ -578,7 +578,7 @@ MIT License, Copyright (c) Ali-Tahmazi99
 
   ::view-transition-new(root) {
     z-index: 2;
-    animation: printit-theme-reveal 700ms
+    animation: printit-theme-reveal 4700ms
       ease-in-out both;
   }
 
