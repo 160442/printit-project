@@ -1,9 +1,8 @@
 import { useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router'
-import { LogOut, Menu, ShoppingCart, X } from 'lucide-react'
+import { ArrowLeft, LogOut, Menu, ShoppingCart, X } from 'lucide-react'
 import { ROUTES } from '@/shared/lib/routes'
 import { SERVICES_ROUTES } from '@/features/services/routes'
-import { Button } from '@/shared/components/ui/button'
 import { buttonVariants } from '@/shared/components/ui/buttonVariants'
 import { useTranslation } from '@/shared/hooks/useTranslation'
 import { cn } from '@/shared/lib/utils'
@@ -11,20 +10,20 @@ import { selectCartCount, useCartStore } from '@/shop/features/cart/store/cart.s
 import { useAuthStore, useLogout } from '@/features/auth'
 import { BrandLogo } from '@/shared/components/layout/BrandLogo'
 import { Container } from '@/shared/components/layout/Container'
-import { HeaderControls } from '@/shared/components/layout/HeaderControls'
+import { LanguageMenu } from '@/shared/components/layout/LanguageMenu'
+import { ThemeToggle } from '@/shared/components/layout/ThemeToggle'
 import { ORDERS_ROUTES } from '@/features/orders/routes'
 
-/* Navbar link styles */
+/* Navbar link styles: the active page is bold and underlined, as in the design. */
 
-const linkClass =
-  'rounded-lg bg-transparent px-3 py-2 text-sm transition-colors duration-200'
+const linkClass = 'rounded-lg px-3 py-2 text-sm transition-colors duration-200'
 
 function navLinkClass({ isActive }: { isActive: boolean }) {
   return cn(
     linkClass,
     isActive
-      ? 'font-bold text-[#3b1d55] bg-transparent shadow-none'
-      : 'font-medium text-muted-foreground hover:text-[#3b1d55]',
+      ? 'font-bold text-foreground underline decoration-2 underline-offset-[10px] dark:decoration-primary'
+      : 'font-medium text-foreground/80 hover:text-foreground',
   )
 }
 
@@ -40,30 +39,19 @@ export function SiteHeader() {
 
   const closeMenu = () => setMenuOpen(false)
 
+  // "طلباتي" and "تتبع الطلب" only make sense for a signed-in customer.
   const navItems = (
     <>
       <NavLink
         to={ROUTES.home}
         end
-        className={({ isActive }) =>
-          navLinkClass({ isActive: isActive && !onHowItWorks })
-        }
+        className={({ isActive }) => navLinkClass({ isActive: isActive && !onHowItWorks })}
         onClick={closeMenu}
       >
         {t.nav.home}
       </NavLink>
 
-    
-
-      <NavLink
-        to={ROUTES.library}
-        className={navLinkClass}
-        onClick={closeMenu}
-      >
-        {t.nav.library}
-      </NavLink>
-
-      {/* خدماتنا: نشطة على كل صفحات /services (العرض + خطوات الطلب) */}
+      {/* خدماتنا: active on every /services page (showcase + order steps) */}
       <NavLink
         to={SERVICES_ROUTES.root}
         className={() => navLinkClass({ isActive: pathname.startsWith('/services') })}
@@ -72,189 +60,147 @@ export function SiteHeader() {
         {t.nav.services}
       </NavLink>
 
-      <NavLink
-        to={ORDERS_ROUTES.root}
-        className={navLinkClass}
-        onClick={closeMenu}
-      >
-        {t.nav.orders}
+      <NavLink to={ROUTES.library} className={navLinkClass} onClick={closeMenu}>
+        {t.nav.library}
       </NavLink>
 
-      <NavLink
-        to={ROUTES.help}
-        className={navLinkClass}
-        onClick={closeMenu}
-      >
-        {t.nav.help}
-      </NavLink>
-
-      <NavLink
-        to={ROUTES.about}
-        className={navLinkClass}
-        onClick={closeMenu}
-      >
+      <NavLink to={ROUTES.about} className={navLinkClass} onClick={closeMenu}>
         {t.nav.about}
       </NavLink>
 
-      <NavLink
-        to={ROUTES.contact}
-        className={navLinkClass}
-        onClick={closeMenu}
-      >
+      <NavLink to={ROUTES.contact} className={navLinkClass} onClick={closeMenu}>
         {t.nav.contact}
       </NavLink>
+
+      {user && (
+        <>
+          <NavLink to={ORDERS_ROUTES.root} className={navLinkClass} onClick={closeMenu}>
+            {t.nav.orders}
+          </NavLink>
+
+          <NavLink to={ROUTES.orders} className={navLinkClass} onClick={closeMenu}>
+            {t.nav.trackOrder}
+          </NavLink>
+        </>
+      )}
     </>
+  )
+
+  const loginButton = (
+    <Link
+      to={ROUTES.login}
+      onClick={closeMenu}
+      className={cn(
+        buttonVariants({ size: 'lg' }),
+        'group h-10 gap-2.5 rounded-lg px-5 text-sm font-bold',
+      )}
+    >
+      {t.nav.login}
+      <ArrowLeft className="transition-transform ltr:-scale-x-100 rtl:group-hover:-translate-x-1 ltr:group-hover:translate-x-1" />
+    </Link>
+  )
+
+  const userBox = user ? (
+    <div className="flex h-10 items-center gap-2 rounded-lg bg-muted ps-3 pe-1.5">
+      <span className="max-w-32 truncate text-sm font-bold">{user.fullName}</span>
+      <button
+        type="button"
+        onClick={() => {
+          closeMenu()
+          logout()
+        }}
+        aria-label={t.nav.logout}
+        title={t.nav.logout}
+        className="inline-flex size-7 cursor-pointer items-center justify-center rounded-md outline-none transition-colors hover:bg-background focus-visible:ring-2 focus-visible:ring-ring"
+      >
+        <LogOut className="size-4 rtl:-scale-x-100" />
+      </button>
+    </div>
+  ) : null
+
+  const cartLink = (
+    <Link
+      to={ROUTES.cart}
+      onClick={closeMenu}
+      aria-label={t.nav.cart}
+      title={t.nav.cart}
+      className="relative inline-flex size-10 items-center justify-center rounded-lg text-foreground outline-none transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"
+    >
+      <ShoppingCart className="size-5" />
+      {cartCount > 0 && (
+        <span className="absolute -end-0.5 -top-0.5 min-w-4 rounded-full bg-primary px-1 text-[10px] font-bold leading-4 text-primary-foreground">
+          {cartCount}
+        </span>
+      )}
+    </Link>
   )
 
   return (
     <header className="sticky top-0 z-30 border-b bg-card/95 backdrop-blur-sm">
-      <Container className="flex h-16 items-center justify-between gap-4">
-
-        {/* Brand Logo */}
-
-        <Link
-          to={ROUTES.home}
-          aria-label={t.nav.brandAria}
-          onClick={closeMenu}
-        >
+      <Container className="flex h-[72px] items-center gap-4 lg:h-[76px] lg:gap-5">
+        {/* Brand logo */}
+        <Link to={ROUTES.home} aria-label={t.nav.brandAria} onClick={closeMenu} className="shrink-0">
           <BrandLogo size="sm" animated />
         </Link>
 
-        {/* Desktop Navigation */}
+        {/* Desktop navigation */}
+        <nav className="hidden items-center gap-1 lg:flex">{navItems}</nav>
 
-        <nav className="hidden items-center gap-1 lg:flex">
-          {navItems}
-        </nav>
-
-        {/* Header Actions */}
-
-        <div className="flex items-center gap-2">
-          <HeaderControls />
-
-          <Link
-            to={ROUTES.cart}
-            onClick={closeMenu}
-            aria-label={t.nav.cart}
-            title={t.nav.cart}
-            className={cn(buttonVariants({ variant: 'ghost', size: 'icon' }), 'relative')}
-          >
-            <ShoppingCart />
-            {cartCount > 0 && (
-              <span className="absolute -end-1 -top-1 min-w-4 rounded-full bg-primary px-1 text-[10px] font-bold leading-4 text-primary-foreground">
-                {cartCount}
-              </span>
-            )}
-          </Link>
-
-          <div className="hidden items-center gap-2 lg:flex">
-            {isInitializing ? null : user ? (
-              <>
-                <span className="max-w-32 truncate text-xs font-semibold">
-                  {user.fullName}
-                </span>
-
-                <Button
-                  variant="outline"
-                  size="icon"
-                  onClick={logout}
-                  aria-label={t.nav.logout}
-                  title={t.nav.logout}
-                >
-                  <LogOut className="rtl:-scale-x-100" />
-                </Button>
-              </>
-            ) : (
-              <>
-                <Link
-                  to={ROUTES.login}
-                  className={buttonVariants({
-                    variant: 'ghost',
-                    size: 'sm',
-                  })}
-                >
-                  {t.nav.login}
-                </Link>
-
-                <Link
-                  to={ROUTES.register}
-                  className={buttonVariants({ size: 'sm' })}
-                >
-                  {t.nav.register}
-                </Link>
-              </>
-            )}
+        {/* Actions: pushed to the opposite edge. Order (RTL): theme, language, login, cart */}
+        <div className="ms-auto flex items-center gap-2 lg:gap-3">
+          <div className="hidden items-center gap-3 lg:flex">
+            <ThemeToggle />
+            <LanguageMenu />
+            {isInitializing ? null : (userBox ?? loginButton)}
           </div>
 
-          {/* Mobile Menu Button */}
+          {cartLink}
 
-          <Button
-            variant="outline"
-            size="icon"
-            className="lg:hidden"
+          {/* Mobile menu button */}
+          <button
+            type="button"
             onClick={() => setMenuOpen((open) => !open)}
             aria-expanded={menuOpen}
             aria-label={menuOpen ? t.nav.closeMenu : t.nav.openMenu}
+            className="inline-flex size-10 cursor-pointer items-center justify-center rounded-lg border bg-card outline-none transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring lg:hidden"
           >
-            {menuOpen ? <X /> : <Menu />}
-          </Button>
+            {menuOpen ? <X className="size-5" /> : <Menu className="size-5" />}
+          </button>
         </div>
       </Container>
 
-      {/* Mobile Navigation */}
-
+      {/* Mobile navigation */}
       {menuOpen && (
         <div className="border-t bg-card lg:hidden">
           <Container className="space-y-4 py-4">
+            <nav className="flex flex-col">{navItems}</nav>
 
-            <nav className="flex flex-col">
-              {navItems}
-            </nav>
-
-            <div className="flex items-center gap-2 border-t pt-4">
-              {isInitializing ? null : user ? (
-                <>
-                  <span className="flex-1 truncate text-sm font-semibold">
-                    {t.nav.welcome} {user.fullName}
-                  </span>
-
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={logout}
-                  >
-                    {t.nav.logout}
-                  </Button>
-                </>
-              ) : (
-                <>
-                  <Link
-                    to={ROUTES.login}
-                    onClick={closeMenu}
-                    className={cn(
-                      buttonVariants({
-                        variant: 'outline',
-                        size: 'sm',
-                      }),
-                      'flex-1',
-                    )}
-                  >
-                    {t.nav.login}
-                  </Link>
-
-                  <Link
-                    to={ROUTES.register}
-                    onClick={closeMenu}
-                    className={cn(
-                      buttonVariants({ size: 'sm' }),
-                      'flex-1',
-                    )}
-                  >
-                    {t.nav.register}
-                  </Link>
-                </>
-              )}
+            <div className="flex flex-wrap items-center gap-3 border-t pt-4">
+              <ThemeToggle />
+              <LanguageMenu />
             </div>
 
+            <div className="flex">
+              {isInitializing ? null : user ? (
+                <div className="flex w-full items-center justify-between gap-3">
+                  <span className="truncate text-sm font-semibold">
+                    {t.nav.welcome} {user.fullName}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      closeMenu()
+                      logout()
+                    }}
+                    className={cn(buttonVariants({ variant: 'outline', size: 'sm' }))}
+                  >
+                    {t.nav.logout}
+                  </button>
+                </div>
+              ) : (
+                <div className="w-full [&>a]:w-full">{loginButton}</div>
+              )}
+            </div>
           </Container>
         </div>
       )}

@@ -12,7 +12,8 @@
 
 @font-face {
   font-family: 'Ruaq Arabic';
-  src: url('/fonts/RuaqArabic-Light.ttf') format('truetype');
+  src: url('/fonts/RuaqArabic-Light.woff') format('woff'),
+    url('/fonts/RuaqArabic-Light.ttf') format('truetype');
   font-weight: 300;
   font-style: normal;
   font-display: swap;
@@ -20,7 +21,8 @@
 
 @font-face {
   font-family: 'Ruaq Arabic';
-  src: url('/fonts/RuaqArabic-Regular.ttf') format('truetype');
+  src: url('/fonts/RuaqArabic-Regular.woff') format('woff'),
+    url('/fonts/RuaqArabic-Regular.ttf') format('truetype');
   font-weight: 400;
   font-style: normal;
   font-display: swap;
@@ -28,7 +30,8 @@
 
 @font-face {
   font-family: 'Ruaq Arabic';
-  src: url('/fonts/RuaqArabic-Medium.ttf') format('truetype');
+  src: url('/fonts/RuaqArabic-Medium.woff') format('woff'),
+    url('/fonts/RuaqArabic-Medium.ttf') format('truetype');
   font-weight: 500;
   font-style: normal;
   font-display: swap;
@@ -36,7 +39,8 @@
 
 @font-face {
   font-family: 'Ruaq Arabic';
-  src: url('/fonts/RuaqArabic-SemiBold.ttf') format('truetype');
+  src: url('/fonts/RuaqArabic-SemiBold.woff') format('woff'),
+    url('/fonts/RuaqArabic-SemiBold.ttf') format('truetype');
   font-weight: 600;
   font-style: normal;
   font-display: swap;
@@ -44,7 +48,8 @@
 
 @font-face {
   font-family: 'Ruaq Arabic';
-  src: url('/fonts/RuaqArabic-Bold.ttf') format('truetype');
+  src: url('/fonts/RuaqArabic-Bold.woff') format('woff'),
+    url('/fonts/RuaqArabic-Bold.ttf') format('truetype');
   font-weight: 700;
   font-style: normal;
   font-display: swap;
@@ -573,7 +578,7 @@ MIT License, Copyright (c) Ali-Tahmazi99
 
   ::view-transition-new(root) {
     z-index: 2;
-    animation: printit-theme-reveal 5000ms
+    animation: printit-theme-reveal 700ms
       ease-in-out both;
   }
 
@@ -607,4 +612,51 @@ MIT License, Copyright (c) Ali-Tahmazi99
 .dark .header-control,
 .dark .header-control:hover {
   border-color: var(--border);
+}
+
+/* ==========================================================
+   Announcement bar (marquee above the header)
+   Two identical halves: moving the track by -50% loops seamlessly.
+   The track is always laid out left-to-right; Arabic simply plays it in reverse.
+   ========================================================== */
+
+@keyframes announcement-scroll {
+  from {
+    transform: translateX(0);
+  }
+
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.announcement-track {
+  animation: announcement-scroll 55s linear infinite;
+  will-change: transform;
+}
+
+html[dir='rtl'] .announcement-track {
+  animation-direction: reverse;
+}
+
+.announcement-bar:hover .announcement-track {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .announcement-track {
+    width: 100%;
+    justify-content: center;
+    animation: none;
+    will-change: auto;
+  }
+
+  .announcement-track [data-clone] {
+    display: none;
+  }
+
+  /* One message is enough when nothing moves */
+  .announcement-track > div:first-child > div:not(:first-child) {
+    display: none;
+  }
 }

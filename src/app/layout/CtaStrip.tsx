@@ -2,7 +2,6 @@ import { ArrowLeft } from 'lucide-react'
 import { Link } from 'react-router'
 import { Reveal } from '@/features/home/components/Reveal'
 import { Container } from '@/shared/components/layout/Container'
-import { PatternTiles } from '@/shared/components/layout/PatternTiles'
 import { buttonVariants } from '@/shared/components/ui/buttonVariants'
 import { usePageText } from '@/shared/i18n/pages'
 import { ROUTES } from '@/shared/lib/routes'
@@ -14,13 +13,10 @@ export function CtaStrip() {
 
   return (
     <section className="relative isolate overflow-hidden bg-primary text-[#3b1d55]">
-      <PatternTiles
-        src="/patterns/pattern-01.png"
-        tile={560}
-        cols={5}
-        rows={2}
-        ratio={0.65}
-        className="absolute inset-0 -z-10"
+      {/* One CSS background instead of a grid of tiles: a single, cached request. */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 -z-10 bg-[url('/patterns/pattern-yellow.svg')] bg-cover bg-center bg-no-repeat"
       />
 
       <Container className="py-12 sm:py-14">

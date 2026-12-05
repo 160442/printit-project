@@ -28,6 +28,8 @@ export function ProductsPage() {
 
   const { data = [], isLoading, isError, error, refetch } = useParts({ search, kinds: kind ? [kind] : [] })
 
+  const isShowingFallback = data.some((part) => part.isFallback)
+
   const parts = useMemo(
     () => (sort === 'name' ? [...data].sort((a, b) => a.name.localeCompare(b.name, 'ar')) : data),
     [data, sort],
@@ -42,6 +44,18 @@ export function ProductsPage() {
           <p className="mt-6 border-s-4 border-[#ffcc09] ps-3 text-xs leading-relaxed text-foreground">
             مجموعة عرض توضيحية، وليست متوفرة فعلياً. الأسعار والتوافر يُحدَّدان بعد مراجعة الطلب.
           </p>
+        )}
+
+        {isShowingFallback && (
+          <div
+            role="status"
+            className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2 border-s-4 border-[#ffcc09] ps-3 text-xs leading-relaxed text-foreground"
+          >
+            <p>تعذّر الاتصال بالمتجر حالياً، فعم نعرض نماذج توضيحية. الأسعار والإضافة للسلة بترجع أول ما يرجع الاتصال.</p>
+            <button type="button" className="font-bold underline underline-offset-4" onClick={() => void refetch()}>
+              إعادة المحاولة
+            </button>
+          </div>
         )}
 
         <div className="mt-8">

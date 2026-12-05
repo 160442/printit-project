@@ -6,6 +6,7 @@ import type { Language } from '@/shared/types/common.types'
 interface LanguageState {
   lang: Language
   toggleLanguage: () => void
+  setLanguage: (lang: Language) => void
 }
 
 export const useLanguageStore = create<LanguageState>()(
@@ -14,6 +15,7 @@ export const useLanguageStore = create<LanguageState>()(
       lang: 'ar',
       toggleLanguage: () =>
         set((state) => ({ lang: state.lang === 'ar' ? 'en' : 'ar' })),
+      setLanguage: (lang) => set({ lang }),
     }),
     { name: 'printit-lang' },
   ),

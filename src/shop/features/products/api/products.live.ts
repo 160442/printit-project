@@ -65,6 +65,7 @@ interface ApiList<T> {
 }
 
 const PAGE_SIZE = 50
+const LIST_TIMEOUT_MS = 12_000
 const MAX_PAGES = 10
 
 /* ------------------------------------------------------------------ categories */
@@ -184,6 +185,8 @@ async function fetchAllProducts(search: string): Promise<ApiProduct[]> {
   for (let page = 1; page <= MAX_PAGES; page += 1) {
     const { data } = await apiClient.get<ApiList<ApiProduct>>('/products', {
       params: { page, limit: PAGE_SIZE, ...(search ? { search: search.slice(0, 120) } : {}) },
+      // Show the local fallback instead of a 30 s spinner when the server is asleep or down.
+      timeout: LIST_TIMEOUT_MS,
     })
     all.push(...data.data)
     const total = Number(data.pagination?.total ?? 0)

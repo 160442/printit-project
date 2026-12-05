@@ -1,5 +1,10 @@
 
+import { ArrowLeft } from 'lucide-react'
+import { Link } from 'react-router'
 import { Container } from '@/shared/components/layout/Container'
+import { buttonVariants } from '@/shared/components/ui/buttonVariants'
+import { cn } from '@/shared/lib/utils'
+import { SERVICES_ROUTES } from '@/features/services/routes'
 import { useTranslation } from '@/shared/hooks/useTranslation'
 import { useSteps } from '../hooks/useHomeData'
 import { useNearViewport } from '../hooks/useNearViewport'
@@ -30,9 +35,22 @@ export function StepsSection() {
         />
 
         <Container className="relative z-10 space-y-10">
-          <h2 className="text-balance text-3xl font-extrabold leading-tight sm:text-4xl">
-            {steps.title}
-          </h2>
+          <div className="flex flex-col items-start justify-between gap-6 sm:flex-row sm:items-end">
+            <div className="space-y-2">
+              <p className="text-xs font-medium text-primary sm:text-sm">{steps.eyebrow}</p>
+              <h2 className="text-balance text-3xl font-extrabold leading-tight sm:text-4xl">
+                {steps.title}
+              </h2>
+            </div>
+
+            <Link
+              to={SERVICES_ROUTES.newOrder}
+              className={cn(buttonVariants({ size: 'lg' }), 'group shrink-0')}
+            >
+              {steps.cta}
+              <ArrowLeft className="transition-transform ltr:-scale-x-100 rtl:group-hover:-translate-x-1 ltr:group-hover:translate-x-1" />
+            </Link>
+          </div>
 
           {isPending ? (
             <SectionSkeleton
@@ -41,29 +59,29 @@ export function StepsSection() {
               blockClassName="h-40 bg-white/10"
             />
           ) : (
-            <ol className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <ol className="grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
               {data?.map((step, index) => (
                 <li key={step.id}>
                   <Reveal delay={index * 110} className="h-full">
-                    <div className="group flex h-full flex-col gap-3 rounded-2xl border border-white/15 bg-white/5 p-5 backdrop-blur-[2px] transition duration-300 hover:-translate-y-1.5 hover:border-primary/60 hover:bg-white/10 motion-reduce:transition-none">
+                    <div className="group flex h-full flex-col gap-3 border-t border-white/25 pt-6">
                       <div className="flex items-center justify-between">
                         <span
                           dir="ltr"
-                          className="text-2xl font-extrabold tabular-nums text-primary"
+                          className="text-3xl font-extrabold tabular-nums text-primary"
                         >
                           {String(index + 1).padStart(2, '0')}
                         </span>
 
-                        <span className="inline-flex size-9 items-center justify-center rounded-lg bg-white/10 text-primary transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-6">
-                          <HomeIcon name={step.icon} className="size-4.5" />
+                        <span className="inline-flex size-11 items-center justify-center rounded-xl bg-white/10 text-primary transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-6 motion-reduce:transition-none">
+                          <HomeIcon name={step.icon} className="size-5" />
                         </span>
                       </div>
 
-                      <h3 className="text-base font-bold">
+                      <h3 className="mt-2 text-lg font-bold">
                         {step.title}
                       </h3>
 
-                      <p className="text-xs leading-relaxed text-white/70">
+                      <p className="text-xs leading-relaxed text-white/75 sm:text-sm">
                         {step.desc}
                       </p>
                     </div>

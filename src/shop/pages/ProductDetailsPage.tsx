@@ -65,6 +65,10 @@ export function ProductDetailsPage() {
 
   const handleAdd = () => {
     if (soldOut) return
+    if (product.isFallback) {
+      toast({ title: 'المتجر غير متاح حالياً', description: 'هاي نماذج للعرض فقط، جرّب بعد قليل.', variant: 'info' })
+      return
+    }
     add(
       {
         id: product.id,

@@ -1,3 +1,4 @@
+
 import { lazy, Suspense } from 'react'
 
 import { Navigate, Route, Routes } from 'react-router'
@@ -87,7 +88,7 @@ export function AppRouter() {
             <Route path="/forgot-password" element={<ForgotPasswordPage />} />
           </Route>
 
-          {/* خدمات الطلب المخصص، الدفع، طلباتي، التتبع: نفس الخلفية والهيدر والفوتر، وتصميمها كما هو */}
+          {/* خدمات الطلب المخصص، الدفع، طلباتي، التتبع */}
           <Route element={<ShopLayout flow />}>
             <Route path={SERVICES_ROUTES.root} element={<ServicesShowcasePage />} />
             <Route path={SERVICES_ROUTES.newOrder} element={<NewOrderPage />} />
@@ -111,10 +112,10 @@ export function AppRouter() {
 
         {/* الصفحات المحمية */}
         <Route element={<ProtectedRoute />}>
-          {/*  هنا مسارات الصفحات التي تتطلب تسجيل الدخول */}
+          {/* هنا مسارات الصفحات التي تتطلب تسجيل الدخول */}
         </Route>
 
-        {/* صفحة 404 */}
+        {/* صفحة 404 -   */}
         <Route element={<SiteLayout />}>
           <Route element={<ShopLayout />}>
             <Route path="*" element={<NotFoundPage />} />

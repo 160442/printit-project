@@ -3,6 +3,7 @@ import { Link } from 'react-router'
 import { ArrowLeft } from 'lucide-react'
 import { HomeBackdrop } from '@/features/home'
 import { ROUTES } from '@/shared/lib/routes'
+import { AnnouncementBar } from '@/shared/components/layout/AnnouncementBar'
 import { BrandLogo } from '@/shared/components/layout/BrandLogo'
 import { Container } from '@/shared/components/layout/Container'
 import { HeaderControls } from '@/shared/components/layout/HeaderControls'
@@ -23,6 +24,8 @@ export function AuthLayout({ panel, card, children }: AuthLayoutProps) {
   return (
     <div className="flex min-h-screen flex-col">
       <HomeBackdrop />
+
+      <AnnouncementBar />
 
       <header className="border-b bg-card/95">
         <Container className="flex h-16 items-center justify-between gap-4">

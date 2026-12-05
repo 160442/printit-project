@@ -21,7 +21,7 @@ export const services: Service[] = [
     points: ['مقابض، تروس، أغطية وقطع بديلة', 'المقاس والخامة مكتوبان على كل قطعة', 'جاهزة خلال 3–5 أيام عمل'],
     to: '/products',
     ctaLabel: 'تصفّح المكتبة',
-    image: '/parts/handle.jpg',
+    image: '/parts/handle.webp',
   },
   {
     id: 'SV-2',
@@ -30,7 +30,7 @@ export const services: Service[] = [
     points: ['من صورة وقياسات، دون نموذج جاهز', 'عرض سعر واضح خلال 24 ساعة', 'تعديل واحد على التصميم مشمول'],
     to: '/request/photos',
     ctaLabel: 'اطلب قطعتك',
-    image: '/parts/gear.jpg',
+    image: '/parts/gear.webp',
   },
   {
     id: 'SV-3',
@@ -39,7 +39,7 @@ export const services: Service[] = [
     points: ['الاسم يُكتب عند الطلب', 'ألوان متعددة وحلقة معدنية', 'تغليف جاهز للإهداء'],
     to: '/products',
     ctaLabel: 'شوف الهدايا',
-    image: '/parts/keychain.jpg',
+    image: '/parts/keychain.webp',
   },
 ]
 

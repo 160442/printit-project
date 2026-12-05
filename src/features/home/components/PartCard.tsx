@@ -119,20 +119,22 @@ export function PartCard({ part }: { part: FeaturedPart; index: number }) {
           >
             {parts.details}
           </Link>
-          <button
-            type="button"
-            disabled={isPending}
-            onClick={handleAdd}
-            aria-live="polite"
-            className={cn(
-              'inline-flex h-9 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-transparent bg-white/95 px-3.5 text-xs font-bold text-brand outline-none transition-all duration-300 hover:border-primary hover:bg-white hover:shadow-md focus-visible:ring-2 focus-visible:ring-white disabled:cursor-wait',
-              isSuccess && 'bg-success text-white hover:bg-success',
-              isError && 'bg-destructive text-white hover:bg-destructive',
-            )}
-          >
-            <CartIcon className={cn('size-4', isPending && 'animate-spin')} aria-hidden="true" />
-            {cartLabel}
-          </button>
+          {!part.isFallback && (
+            <button
+              type="button"
+              disabled={isPending}
+              onClick={handleAdd}
+              aria-live="polite"
+              className={cn(
+                'inline-flex h-9 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-transparent bg-white/95 px-3.5 text-xs font-bold text-brand outline-none transition-all duration-300 hover:border-primary hover:bg-white hover:shadow-md focus-visible:ring-2 focus-visible:ring-white disabled:cursor-wait',
+                isSuccess && 'bg-success text-white hover:bg-success',
+                isError && 'bg-destructive text-white hover:bg-destructive',
+              )}
+            >
+              <CartIcon className={cn('size-4', isPending && 'animate-spin')} aria-hidden="true" />
+              {cartLabel}
+            </button>
+          )}
         </div>
       </div>
     </article>

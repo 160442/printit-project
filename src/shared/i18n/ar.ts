@@ -17,11 +17,19 @@ export const ar = {
   language: {
     switchLabel: 'Switch to English',
     buttonText: 'EN',
+    menuLabel: 'اللغة',
+    ar: 'عربي',
+    en: 'English',
+  },
+  announcement: {
+    text: 'كل قطعة إلها فرصة تانية. وكل فكرة إلها مكان بالواقع.',
+    slogan: 'From You, To You',
   },
   nav: {
   library: 'مكتبة القطع',
   services: 'خدماتنا',
   orders: 'طلباتي',
+  trackOrder: 'تتبع الطلب',
   cart: 'سلة المشتريات',
   brandAria: 'Print it — الصفحة الرئيسية',
   home: 'الرئيسية',
@@ -29,7 +37,7 @@ export const ar = {
   help: 'المساعدة',
   about: 'من نحن',
   contact: 'تواصل معنا',
-  login: 'تسجيل الدخول',
+  login: 'تسجيل دخول',
   register: 'حساب جديد',
   logout: 'تسجيل الخروج',
   welcome: 'مرحباً،',
@@ -45,7 +53,7 @@ export const ar = {
       line3: 'ما انتهت.',
       desc: 'من فكرة براسك لقطعة بإيدك، نحنا منحوّل أفكارك وحلولك لواقع باستخدام الطباعة ثلاثية الأبعاد.',
       ctaCustom: 'اطلب قطعة مخصصة',
-      ctaLibrary: 'مكتبة القطع',
+      ctaLibrary: 'اكتشف منتجاتنا',
       note: 'مو ضروري تعرف تصمّم 3D، بس احكيلنا شو بدك والباقي علينا.',
       visualCaption: 'اسحب لتدوير الطابعة',
       visualPrecision: 'دقة 0.1 ملم',
@@ -111,6 +119,8 @@ export const ar = {
       ],
     },
     steps: {
+      eyebrow: 'من صورتك... لقطعتك',
+      cta: 'يلا نبدأ',
       title: 'بسيطة أكثر مما بتتخيّل.',
       items: [
         {

@@ -19,11 +19,19 @@ export const en: Dictionary = {
   language: {
     switchLabel: 'التبديل إلى العربية',
     buttonText: 'عربي',
+    menuLabel: 'Language',
+    ar: 'عربي',
+    en: 'English',
+  },
+  announcement: {
+    text: 'Every part deserves a second chance. Every idea deserves a place in the real world.',
+    slogan: 'From You, To You',
   },
  nav: {
   library: 'Library',
   services: 'Our services',
   orders: 'My orders',
+  trackOrder: 'Track order',
   cart: 'Cart',
   brandAria: 'Print it — Home',
   home: 'Home',
@@ -47,7 +55,7 @@ export const en: Dictionary = {
       line3: 'is not over.',
       desc: 'From an idea in your head to a part in your hand, we turn your ideas and fixes into reality with 3D printing.',
       ctaCustom: 'Order a custom part',
-      ctaLibrary: 'Parts library',
+      ctaLibrary: 'Explore our products',
       note: 'No need to know 3D design, just tell us what you want and we take care of the rest.',
       visualCaption: 'Drag to rotate the printer',
       visualPrecision: '0.1 mm precision',
@@ -113,6 +121,8 @@ export const en: Dictionary = {
       ],
     },
     steps: {
+      eyebrow: 'From your photo... to your part',
+      cta: 'Let’s start',
       title: 'Simpler than you imagine.',
       items: [
         {

@@ -52,6 +52,8 @@ export interface FeaturedPart {
   /** Real catalog product: the variant added to the cart and its price (live mode only). */
   variantId?: string
   price?: number
+  /** Local demo tile shown because the catalog API was unreachable: it cannot go into a real cart. */
+  isFallback?: boolean
 }
 
 export interface CartAddition {

@@ -52,6 +52,8 @@ export interface Product {
   leadTime?: string
   /** Real backend variants (live mode only). When present, the cart uses `variant.id` and `variant.price`. */
   variants?: ProductVariant[]
+  /** Demo model shown only because the catalog API was unreachable / empty: it cannot be ordered. */
+  isFallback?: boolean
 }
 
 /** One orderable variant of a backend catalog product (`POST /orders` takes its `id` as `variantId`). */

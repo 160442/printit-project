@@ -22,6 +22,10 @@ export function PartCard({ part }: { part: Product }) {
   useEffect(() => () => window.clearTimeout(timer.current), [])
 
   const addToCart = () => {
+    if (part.isFallback) {
+      toast({ title: 'المتجر غير متاح حالياً', description: 'هاي نماذج للعرض فقط، جرّب بعد قليل.', variant: 'info' })
+      return
+    }
     // Real catalog: the cart line is the variant the server will sell (id + price).
     const variant = part.variants?.find((item) => item.stock > 0)
     if (part.variants && !variant) {

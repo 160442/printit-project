@@ -1,6 +1,7 @@
 import { Suspense } from 'react'
 import { Outlet, useLocation } from 'react-router'
 import { SERVICES_ROUTES } from '@/features/services/routes'
+import { AnnouncementBar } from '@/shared/components/layout/AnnouncementBar'
 import { CtaStrip } from './CtaStrip'
 import { SiteFooter } from './SiteFooter'
 import { SiteHeader } from './SiteHeader'
@@ -14,6 +15,7 @@ export function SiteLayout() {
 
   return (
     <div className="flex min-h-screen flex-col">
+      <AnnouncementBar />
       <SiteHeader />
       <main className="flex-1">
         <Suspense fallback={<div className="min-h-[60vh]" />}>

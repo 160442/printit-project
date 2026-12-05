@@ -1,4 +1,3 @@
-import { delay } from '@/shared/lib/delay'
 import { dictionaries } from '@/shared/i18n/dictionaries'
 import type { Language } from '@/shared/types/common.types'
 import type {
@@ -48,10 +47,9 @@ const PART_META: Record<string, { image: string; ratio: number }> = {
   gift: { image: `${IMG}/parts/gift.svg`, ratio: 1.4 },
 }
 
-// Different latencies so the sections visibly arrive on their own.
+// Local content: answered immediately. (The old artificial 250-700 ms delays only slowed the page.)
 export const homeMock: HomeApi = {
   async getServices(lang: Language): Promise<ServiceItem[]> {
-    await delay(300)
     return dictionaries[lang].home.services.items.map((item) => ({
       ...item,
       image: SERVICE_IMAGES[item.id],
@@ -59,7 +57,6 @@ export const homeMock: HomeApi = {
   },
 
   async getSolutions(lang: Language): Promise<SolutionItem[]> {
-    await delay(500)
     return dictionaries[lang].home.solutions.items.map((item) => ({
       ...item,
       ...SOLUTION_META[item.id],
@@ -67,7 +64,6 @@ export const homeMock: HomeApi = {
   },
 
   async getSteps(lang: Language): Promise<StepItem[]> {
-    await delay(250)
     return dictionaries[lang].home.steps.items.map((item) => ({
       ...item,
       icon: STEP_ICONS[item.id],
@@ -75,7 +71,6 @@ export const homeMock: HomeApi = {
   },
 
   async getFeaturedParts(lang: Language): Promise<FeaturedPart[]> {
-    await delay(700)
     return dictionaries[lang].home.parts.items.map((item) => ({
       ...item,
       ...PART_META[item.id],
@@ -83,7 +78,6 @@ export const homeMock: HomeApi = {
   },
 
   async addPartToCart(partId: string) {
-    await delay(600)
     return { partId }
   },
 }
