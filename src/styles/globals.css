@@ -196,6 +196,19 @@ html[lang="ar"] body * {
    ========================================================== */
 
 @layer base {
+  :root {
+    --pattern-size: 520px;
+    /* Softening veil laid over the pattern: higher alpha = calmer shapes (0 sharp .. 1 invisible). */
+    --veil-light: linear-gradient(rgb(242 244 250 / 0.55), rgb(242 244 250 / 0.55));
+    --veil-purple: linear-gradient(rgb(60 29 85 / 0.68), rgb(60 29 85 / 0.68));
+    --veil-yellow: linear-gradient(rgb(255 205 10 / 0.6), rgb(255 205 10 / 0.6));
+  }
+  @media (min-width: 768px) {
+    :root {
+      --pattern-size: 760px;
+    }
+  }
+
   * {
     @apply border-border outline-ring/50;
   }
@@ -207,6 +220,27 @@ html[lang="ar"] body * {
 
   body {
     @apply bg-background text-foreground antialiased;
+    position: relative;
+    isolation: isolate;
+  }
+
+  /* Brand pattern from PATEERN.pdf: light in light mode, deep purple in dark mode. */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-color: #f2f4fa;
+    background-image: var(--veil-light), url('/patterns/pattern-light.svg');
+    background-size: var(--pattern-size) auto;
+    background-repeat: repeat;
+    background-position: center top;
+  }
+
+  .dark body::before {
+    background-color: #3c1d55;
+    background-image: var(--veil-purple), url('/patterns/pattern-purple.svg');
   }
 
   /* Keep anchored sections clear of the sticky header */
@@ -660,3 +694,19 @@ html[dir='rtl'] .announcement-track {
     display: none;
   }
 }
+
+/* ==========================================================
+   Brand pattern (PATEERN.pdf): one tiled SVG per colour
+   ========================================================== */
+.pattern-light,
+.pattern-purple,
+.pattern-yellow {
+  background-size: var(--pattern-size) auto;
+  background-repeat: repeat;
+  background-position: center top;
+}
+.pattern-light { background-color: #f2f4fa; background-image: var(--veil-light), url('/patterns/pattern-light.svg'); }
+.pattern-purple { background-color: #3c1d55; background-image: var(--veil-purple), url('/patterns/pattern-purple.svg'); }
+.pattern-yellow { background-color: #ffcd0a; background-image: var(--veil-yellow), url('/patterns/pattern-yellow.svg'); }
+.dark .pattern-adaptive { background-color: #3c1d55; background-image: var(--veil-purple), url('/patterns/pattern-purple.svg'); }
+.pattern-adaptive { background-color: #f2f4fa; background-image: var(--veil-light), url('/patterns/pattern-light.svg'); background-size: var(--pattern-size) auto; background-repeat: repeat; background-position: center top; }

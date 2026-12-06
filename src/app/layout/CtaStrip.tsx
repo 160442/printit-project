@@ -16,7 +16,7 @@ export function CtaStrip() {
       {/* One CSS background instead of a grid of tiles: a single, cached request. */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 -z-10 bg-[url('/patterns/pattern-yellow.svg')] bg-cover bg-center bg-no-repeat"
+        className="pointer-events-none absolute inset-0 -z-10 pattern-yellow"
       />
 
       <Container className="py-12 sm:py-14">

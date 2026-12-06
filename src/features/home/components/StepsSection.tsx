@@ -11,7 +11,6 @@ import { useNearViewport } from '../hooks/useNearViewport'
 import { HomeIcon } from './HomeIcon'
 import { Reveal } from './Reveal'
 import { SectionSkeleton } from './SectionSkeleton'
-import { PatternTiles } from '@/shared/components/layout/PatternTiles'
 
 /** "بسيطة أكثر مما بتتخيّل": the purple band with the four steps. */
 export function StepsSection() {
@@ -24,15 +23,7 @@ export function StepsSection() {
     <section ref={ref} id="how-it-works">
       <Reveal className="surface-brand relative isolate overflow-hidden rounded-t-[2.5rem] py-14 shadow-[0_-28px_50px_-28px_rgba(36,17,58,0.5)] sm:py-20">
 
-        {/* Original purple brand pattern */}
-        <PatternTiles
-          src="/patterns/pattern-purple.svg"
-          tile={560}
-          cols={5}
-          rows={3}
-          ratio={0.707}
-          className="absolute inset-0 z-0 opacity-40"
-        />
+        <div aria-hidden="true" className="pattern-purple pointer-events-none absolute inset-0 z-0" />
 
         <Container className="relative z-10 space-y-10">
           <div className="flex flex-col items-start justify-between gap-6 sm:flex-row sm:items-end">

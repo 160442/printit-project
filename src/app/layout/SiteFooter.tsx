@@ -5,7 +5,6 @@ import { ROUTES } from '@/shared/lib/routes'
 import { useTranslation } from '@/shared/hooks/useTranslation'
 import { BrandLogo } from '@/shared/components/layout/BrandLogo'
 import { Container } from '@/shared/components/layout/Container'
-import { PatternTiles } from '@/shared/components/layout/PatternTiles'
 
 const CURRENT_YEAR = new Date().getFullYear()
 
@@ -16,15 +15,7 @@ export function SiteFooter() {
   return (
     <footer className="surface-brand relative isolate overflow-hidden">
 
-      {/* Original Print it purple pattern */}
-      <PatternTiles
-        src="/patterns/pattern-purple.svg"
-        tile={560}
-        cols={5}
-        rows={3}
-        ratio={0.707}
-        className="absolute inset-0 z-0 opacity-40"
-      />
+      <div aria-hidden="true" className="pattern-purple pointer-events-none absolute inset-0 z-0" />
 
       <Container className="relative z-10 pt-14 pb-6 sm:pt-16">
         <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-4 lg:gap-8">

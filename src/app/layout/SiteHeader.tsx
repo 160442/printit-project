@@ -12,6 +12,7 @@ import { BrandLogo } from '@/shared/components/layout/BrandLogo'
 import { Container } from '@/shared/components/layout/Container'
 import { LanguageMenu } from '@/shared/components/layout/LanguageMenu'
 import { ThemeToggle } from '@/shared/components/layout/ThemeToggle'
+import { NotificationsBell } from '@/features/notifications/components/NotificationsBell'
 
 /* Navbar link styles: the active page is bold and underlined, as in the design. */
 
@@ -156,6 +157,7 @@ export function SiteHeader() {
             {isInitializing ? null : (userBox ?? loginButton)}
           </div>
 
+          {user && <NotificationsBell />}
           {cartLink}
 
           {/* Mobile menu button */}

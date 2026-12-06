@@ -64,13 +64,16 @@
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  background: url('/patterns/pattern-shop.svg') top center / cover no-repeat;
-  opacity: 1; /* pattern strength in light mode: 0 to 1 */
+  background-color: #f2f4fa;
+  background-image: var(--veil-light), url('/patterns/pattern-light.svg');
+  background-position: top center;
+  background-size: var(--pattern-size) auto;
+  background-repeat: repeat;
 }
 
 /* Same as the original design: light grey page, pattern stays still while scrolling. */
 html:not(.dark) .shop-scope {
-  background-color: #f5f6fb;
+  background-color: #f2f4fa;
 }
 
 @media (min-width: 768px) {
@@ -80,8 +83,8 @@ html:not(.dark) .shop-scope {
 }
 
 .dark .shop-scope::before {
-  background-image: url('/patterns/pattern-purple.svg');
-  opacity: 0.25;
+  background-color: #3c1d55;
+  background-image: var(--veil-purple), url('/patterns/pattern-purple.svg');
 }
 
 html[dir='ltr'] .shop-scope :is(.lucide-arrow-left, .lucide-arrow-right) {
