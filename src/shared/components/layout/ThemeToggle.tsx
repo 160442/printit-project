@@ -49,7 +49,7 @@ export function ThemeToggle({ className }: { className?: string }) {
       title={label}
       onClick={(event) => handleToggle(event.currentTarget)}
       className={cn(
-        'inline-flex h-9 shrink-0 cursor-pointer items-center gap-2 rounded-lg bg-muted px-3 outline-none',
+        'inline-flex h-11 shrink-0 cursor-pointer items-center gap-2 rounded-lg bg-muted px-3 outline-none',
         'transition-colors duration-200 hover:bg-muted/70 focus-visible:ring-2 focus-visible:ring-ring',
         className,
       )}

@@ -1,6 +1,5 @@
-import type { HTMLAttributes } from 'react'
-import { cn } from '@/shop/shared/lib/utils'
-
-export function Container({ className, ...props }: HTMLAttributes<HTMLDivElement>) {
-  return <div className={cn('mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8', className)} {...props} />
-}
+/**
+ * One page container for the whole site: the header, the footer and every shop page share the
+ * same width and horizontal padding, so their content lines up.
+ */
+export { Container } from '@/shared/components/layout/Container'

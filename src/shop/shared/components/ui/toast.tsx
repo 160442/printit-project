@@ -52,7 +52,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
           <div
             key={item.id}
             role="status"
-            className="animate-toast-in pointer-events-auto flex items-start gap-3 border border-border/10 border-s-4 border-s-[#ffcc09] bg-muted p-3 shadow-lg"
+            className="animate-toast-in pointer-events-auto flex items-start gap-3 border border-border/10 border-s-4 border-s-primary bg-muted p-3 shadow-lg"
           >
             <span
               className={cn(
@@ -83,6 +83,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   )
 }
 
+// eslint-disable-next-line react-refresh/only-export-components
 export function useToast() {
   const value = useContext(ToastContext)
   if (!value) throw new Error('useToast must be used inside ToastProvider')

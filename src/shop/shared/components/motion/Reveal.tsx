@@ -1,4 +1,4 @@
-import { createElement, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { createElement, useEffect, useState, type CSSProperties, type ReactNode } from 'react'
 import { cn } from '@/shop/shared/lib/utils'
 
 type Tag = 'div' | 'li' | 'article' | 'section' | 'dl' | 'ol' | 'ul'
@@ -19,16 +19,13 @@ export function Reveal({
   className?: string
   children: ReactNode
 }) {
-  const ref = useRef<HTMLElement | null>(null)
-  const [visible, setVisible] = useState(false)
+  // The element lives in state (callback ref), so the effect re-runs once it is mounted.
+  const [node, setNode] = useState<HTMLElement | null>(null)
+  // Without IntersectionObserver the content is simply shown.
+  const [visible, setVisible] = useState(() => typeof IntersectionObserver === 'undefined')
 
   useEffect(() => {
-    const node = ref.current
-    if (!node) return
-    if (typeof IntersectionObserver === 'undefined') {
-      setVisible(true)
-      return
-    }
+    if (!node || visible) return
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry?.isIntersecting) {
@@ -40,12 +37,12 @@ export function Reveal({
     )
     observer.observe(node)
     return () => observer.disconnect()
-  }, [])
+  }, [node, visible])
 
   return createElement(
     as,
     {
-      ref,
+      ref: (element: HTMLElement | null) => setNode(element),
       className: cn('shop-reveal', className),
       'data-visible': visible,
       style: { '--i': index } as CSSProperties,

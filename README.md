@@ -1,75 +1,42 @@
-# React + TypeScript + Vite
+# PrintIt (متجر وطباعة ثلاثية الأبعاد)
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+React 19 + TypeScript + Vite + Tailwind 4. الواجهة عربية RTL.
 
-Currently, two official plugins are available:
+## التشغيل
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
-
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+```bash
+npm install
+cp .env.example .env     # VITE_API_URL=/api/v1
+npm run dev
 ```
 
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
+| أمر | وظيفته |
+| --- | --- |
+| `npm run build` | فحص الأنواع ثم بناء الإنتاج |
+| `npm run lint` | ESLint |
+| `npm test` | اختبارات Vitest (ثبّت أولاً: `npm i -D vitest jsdom`) |
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+## البنية
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+- `src/features/<feature>`: كل ميزة بمجلدها (auth, home, contact, services, cart, orders, products, quote) وفيها components/hooks/api.
+- `src/pages`: صفحات المسارات. `src/shop`: تخطيط المتجر ومكوّنات مشتركة خاصة به.
+- `src/api`, `src/shared`: عميل الـ API، الأخطاء، i18n، مكونات مشتركة.
 
-```
+## المسارات الرئيسية
+
+`/products?page=2&kind=...` · `/cart` · `/checkout` · `/confirmation/:id` · `/orders` · `/track/:id` ·
+`/request/photos` ← `/measurements` ← `/usage` ← `/review` · `/quote/:id` · `/services` · `/contact`.
+المسارات القديمة (`/my-orders`, `/services/new`, `/help`…) تحوّل تلقائياً.
+
+## ملاحظات للتطوير
+
+- المنتجات تُجلب صفحة بصفحة (12 لكل طلب) عبر `useParts`. استخدم `productKeys` / `orderKeys` / `quoteKeys` لمفاتيح الاستعلام.
+- حدود رفع الصور في `src/features/quote/config.ts`.
+- نموذج التواصل يرسل إلى `POST /contact-messages`؛ إن لم يكن موجوداً في الـ API يحفظ محلياً.
+- النشر على Vercel: `vercel.json` يعيد توجيه المسارات إلى `index.html`.
+## تكامل الدفع الحالي
+
+- ينشئ المتجر الطلب أولاً بحالة `PENDING_PAYMENT` ولا يرسل محاولة دفع تلقائية ناجحة.
+- يبدأ الدفع التجريبي بالبطاقة فقط عندما يضغط العميل «ادفع الآن» من صفحة التتبع.
+- التحويل البنكي والدفع عند الاستلام غير مفعّلين في وضع API الحقيقي حالياً؛ عقد الـ API الحالي لا يستقبل طريقة الدفع ولا يعيدها ضمن الطلب. يلزم دعمها في الخادم قبل تفعيلها في المتجر.
+- صفحات إتمام الطلب والتأكيد والطلبات والتتبع محمية بجلسة الخادم في وضع API الحقيقي.

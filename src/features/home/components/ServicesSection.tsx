@@ -53,7 +53,10 @@ export function ServicesSection() {
                       <img
                         src={service.image}
                         alt=""
+                        width={176}
+                        height={176}
                         loading="lazy"
+                        decoding="async"
                         className="h-full w-auto max-w-full object-contain transition duration-500 ease-out group-hover:scale-105 group-hover:-rotate-3 motion-reduce:transition-none"
                       />
                     </div>

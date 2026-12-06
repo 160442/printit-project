@@ -45,6 +45,10 @@ export function AboutPage() {
             <img
               src="/images/about/story.svg"
               alt={about.imageAlt}
+              width={625}
+              height={500}
+              loading="lazy"
+              decoding="async"
               className="aspect-[25/20] w-full object-cover transition duration-700 ease-out group-hover:scale-105 motion-reduce:transition-none"
             />
           </figure>

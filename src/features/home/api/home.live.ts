@@ -1,4 +1,4 @@
-import { liveProductsApi } from '@/shop/features/products/api/products.live'
+import { liveProductsApi } from '@/features/products/api/products.live'
 import type { FeaturedPart } from '../types/home.types'
 
 const FEATURED_COUNT = 6
@@ -7,7 +7,7 @@ const RATIOS = [1.4, 0.85, 1.4, 0.85, 0.85, 1.4]
 
 /** "Featured parts" = the first published catalog products that have a photo and stock. */
 export async function getLiveFeaturedParts(): Promise<FeaturedPart[]> {
-  const products = await liveProductsApi.listParts({})
+  const products = await liveProductsApi.listParts({ page: 1, limit: 24 })
   return products
     .filter((product) => product.image)
     .map((product) => ({ product, variant: product.variants?.find((item) => item.stock > 0) }))

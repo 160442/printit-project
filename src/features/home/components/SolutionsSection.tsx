@@ -27,7 +27,7 @@ function SolutionCard({ item, index }: { item: SolutionItem; index: number }) {
   return (
     <Reveal delay={(index % 2) * 120} className={cn('h-full', COLUMN_SPAN[index % 4])}>
       <Link
-        to={ROUTES.help}
+        to={ROUTES.contact}
         className={cn(
           'group relative flex h-full min-h-60 items-stretch justify-between gap-4 overflow-hidden rounded-3xl border p-6 shadow-xs transition duration-300 ease-out hover:-translate-y-1.5 hover:shadow-xl focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none',
           TONE_CLASS[item.tone],
@@ -81,7 +81,10 @@ function SolutionCard({ item, index }: { item: SolutionItem; index: number }) {
           <img
             src={item.image}
             alt=""
+            width={240}
+            height={192}
             loading="lazy"
+            decoding="async"
             className="max-h-48 w-full object-contain drop-shadow-xl transition duration-500 ease-out group-hover:scale-105 group-hover:rotate-3 motion-reduce:transition-none"
           />
         </div>

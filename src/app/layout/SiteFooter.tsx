@@ -33,7 +33,7 @@ export function SiteFooter() {
             <Link
               to={ROUTES.home}
               aria-label={t.nav.brandAria}
-              className="inline-block"
+              className="inline-flex min-h-11 items-center"
             >
               <BrandLogo size="md" onBrand whitePrint />
             </Link>
@@ -57,12 +57,12 @@ export function SiteFooter() {
                 {group.title}
               </h2>
 
-              <ul className="space-y-4 text-sm">
+              <ul className="space-y-0 text-sm">
                 {group.links.map((link) => (
                   <li key={link.label}>
                     <Link
                       to={ROUTES[link.route as keyof typeof ROUTES]}
-                      className="inline-block text-white/85 transition duration-300 hover:text-primary rtl:hover:-translate-x-1 ltr:hover:translate-x-1 motion-reduce:transition-none"
+                      className="inline-flex min-h-11 items-center text-white/85 transition duration-300 hover:text-primary rtl:hover:-translate-x-1 ltr:hover:translate-x-1 motion-reduce:transition-none"
                     >
                       {link.label}
                     </Link>
@@ -83,7 +83,7 @@ export function SiteFooter() {
 
             <Link
               to={ROUTES.contact}
-              className="group inline-flex items-center gap-2 border-b border-white/40 pb-1 text-sm font-semibold transition-colors hover:border-primary hover:text-primary"
+              className="group inline-flex min-h-11 items-center gap-2 border-b border-white/40 pb-1 text-sm font-semibold transition-colors hover:border-primary hover:text-primary"
             >
               {footer.contact.cta}
 

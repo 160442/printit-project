@@ -44,3 +44,7 @@
 
 `src/api/client.ts` يعيد تصدير `apiClient` الخاص بالمصادقة (كوكي الجلسة + CSRF، `VITE_API_URL=/api/v1`).
 حُذف `use-session` لأن `features/auth` يملك الجلسة.
+
+> **تحديث (2026-12):** نسخة `feat/services` من معالج الطلب (`/services/new`) و`/my-orders` و`/checkout/:quoteId`
+> حُذفت واعتُمد معالج `/request/*` وصفحات `/orders` و`/track/:id`. المسارات القديمة تحوّل تلقائياً (انظر `src/app/router.tsx`).
+> الجدول أعلاه تاريخي فقط.

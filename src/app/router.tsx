@@ -1,11 +1,7 @@
-
 import { lazy, Suspense } from 'react'
 
-import { Navigate, Route, Routes } from 'react-router'
+import { Navigate, Route, Routes, useParams } from 'react-router'
 import { ROUTES } from '@/shared/lib/routes'
-import { CHECKOUT_ROUTES } from '@/features/checkout/routes'
-import { ORDERS_ROUTES } from '@/features/orders/routes'
-import { SERVICES_ROUTES } from '@/features/services/routes'
 import { env } from '@/shared/lib/env'
 import { HomePage } from '@/pages/HomePage'
 import { ShopLayout } from '@/shop/ShopLayout'
@@ -17,38 +13,35 @@ import { ScrollManager } from './ScrollManager'
 // Each page is downloaded only when the visitor opens it.
 const AboutPage = lazy(() => import('@/pages/AboutPage').then((m) => ({ default: m.AboutPage })))
 const ContactPage = lazy(() => import('@/pages/ContactPage').then((m) => ({ default: m.ContactPage })))
-const HelpPage = lazy(() => import('@/pages/HelpPage').then((m) => ({ default: m.HelpPage })))
 const LoginPage = lazy(() => import('@/pages/LoginPage').then((m) => ({ default: m.LoginPage })))
 const RegisterPage = lazy(() => import('@/pages/RegisterPage').then((m) => ({ default: m.RegisterPage })))
-const ProductsPage = lazy(() => import('@/shop/pages/ProductsPage').then((m) => ({ default: m.ProductsPage })))
-const ProductDetailsPage = lazy(() => import('@/shop/pages/ProductDetailsPage').then((m) => ({ default: m.ProductDetailsPage })))
-const CartPage = lazy(() => import('@/shop/pages/CartPage').then((m) => ({ default: m.CartPage })))
-const CheckoutPage = lazy(() => import('@/shop/pages/CheckoutPage').then((m) => ({ default: m.CheckoutPage })))
-const OrderConfirmationPage = lazy(() => import('@/shop/pages/OrderConfirmationPage').then((m) => ({ default: m.OrderConfirmationPage })))
-const OrdersPage = lazy(() => import('@/shop/pages/OrdersPage').then((m) => ({ default: m.OrdersPage })))
-const TrackingPage = lazy(() => import('@/shop/pages/TrackingPage').then((m) => ({ default: m.TrackingPage })))
-const ForgotPasswordPage = lazy(() => import('@/shop/pages/ForgotPasswordPage').then((m) => ({ default: m.ForgotPasswordPage })))
-const ServicesPage = lazy(() => import('@/shop/pages/ServicesPage').then((m) => ({ default: m.ServicesPage })))
+const ServicesShowcasePage = lazy(() => import('@/pages/ServicesShowcasePage').then((m) => ({ default: m.ServicesShowcasePage })))
+const ProductsPage = lazy(() => import('@/pages/ProductsPage').then((m) => ({ default: m.ProductsPage })))
+const ProductDetailsPage = lazy(() => import('@/pages/ProductDetailsPage').then((m) => ({ default: m.ProductDetailsPage })))
+const CartPage = lazy(() => import('@/pages/CartPage').then((m) => ({ default: m.CartPage })))
+const CheckoutPage = lazy(() => import('@/pages/CheckoutPage').then((m) => ({ default: m.CheckoutPage })))
+const OrderConfirmationPage = lazy(() => import('@/pages/OrderConfirmationPage').then((m) => ({ default: m.OrderConfirmationPage })))
+const OrdersPage = lazy(() => import('@/pages/OrdersPage').then((m) => ({ default: m.OrdersPage })))
+const TrackingPage = lazy(() => import('@/pages/TrackingPage').then((m) => ({ default: m.TrackingPage })))
+const ForgotPasswordPage = lazy(() => import('@/pages/ForgotPasswordPage').then((m) => ({ default: m.ForgotPasswordPage })))
 const QuotePage = lazy(() =>
   env.useMockApi
-    ? import('@/shop/pages/QuotePage').then((m) => ({ default: m.QuotePage }))
-    : import('@/shop/pages/LiveQuotePage').then((m) => ({ default: m.LiveQuotePage })),
+    ? import('@/pages/QuotePage').then((m) => ({ default: m.QuotePage }))
+    : import('@/pages/LiveQuotePage').then((m) => ({ default: m.LiveQuotePage })),
 )
-const RequestPhotosPage = lazy(() => import('@/shop/pages/RequestPhotosPage').then((m) => ({ default: m.RequestPhotosPage })))
-const RequestMeasurementsPage = lazy(() => import('@/shop/pages/RequestMeasurementsPage').then((m) => ({ default: m.RequestMeasurementsPage })))
-const RequestUsagePage = lazy(() => import('@/shop/pages/RequestUsagePage').then((m) => ({ default: m.RequestUsagePage })))
-const RequestReviewPage = lazy(() => import('@/shop/pages/RequestReviewPage').then((m) => ({ default: m.RequestReviewPage })))
-const RequestConfirmationPage = lazy(() => import('@/shop/pages/RequestConfirmationPage').then((m) => ({ default: m.RequestConfirmationPage })))
-const NotFoundPage = lazy(() => import('@/shop/pages/NotFoundPage').then((m) => ({ default: m.NotFoundPage })))
-const RequestLayout = lazy(() => import('@/shop/pages/RequestLayout').then((m) => ({ default: m.RequestLayout })))
+const RequestPhotosPage = lazy(() => import('@/pages/RequestPhotosPage').then((m) => ({ default: m.RequestPhotosPage })))
+const RequestMeasurementsPage = lazy(() => import('@/pages/RequestMeasurementsPage').then((m) => ({ default: m.RequestMeasurementsPage })))
+const RequestUsagePage = lazy(() => import('@/pages/RequestUsagePage').then((m) => ({ default: m.RequestUsagePage })))
+const RequestReviewPage = lazy(() => import('@/pages/RequestReviewPage').then((m) => ({ default: m.RequestReviewPage })))
+const RequestConfirmationPage = lazy(() => import('@/pages/RequestConfirmationPage').then((m) => ({ default: m.RequestConfirmationPage })))
+const NotFoundPage = lazy(() => import('@/pages/NotFoundPage').then((m) => ({ default: m.NotFoundPage })))
+const RequestLayout = lazy(() => import('@/pages/RequestLayout').then((m) => ({ default: m.RequestLayout })))
 
-// Services, custom order flow, checkout and "طلباتي" screens (feat/services).
-const ServicesShowcasePage = lazy(() => import('@/pages/services-showcase-page').then((m) => ({ default: m.ServicesShowcasePage })))
-const NewOrderPage = lazy(() => import('@/pages/services-page').then((m) => ({ default: m.ServicesPage })))
-const OrderFlowPage = lazy(() => import('@/pages/order-flow-page').then((m) => ({ default: m.OrderFlowPage })))
-const QuoteCheckoutPage = lazy(() => import('@/pages/checkout-page').then((m) => ({ default: m.CheckoutPage })))
-const MyOrdersPage = lazy(() => import('@/pages/orders-page').then((m) => ({ default: m.OrdersPage })))
-const OrderTrackingPage = lazy(() => import('@/pages/order-tracking-page').then((m) => ({ default: m.OrderTrackingPage })))
+/** Old `/my-orders/:orderId` links keep working: they land on the one tracking page. */
+function RedirectToTracking() {
+  const { orderId = '' } = useParams<{ orderId: string }>()
+  return <Navigate to={`/track/${orderId}`} replace />
+}
 
 export function AppRouter() {
   return (
@@ -56,26 +49,25 @@ export function AppRouter() {
       <ScrollManager />
 
       <Routes>
-        {/* الصفحات العامة */}
         <Route element={<SiteLayout />}>
+          {/* الصفحات العامة */}
           <Route path={ROUTES.home} element={<HomePage />} />
-          <Route path={ROUTES.help} element={<HelpPage />} />
           <Route path={ROUTES.about} element={<AboutPage />} />
           <Route path={ROUTES.contact} element={<ContactPage />} />
-        </Route>
+          <Route path="/help" element={<Navigate to={ROUTES.contact} replace />} />
 
-        {/* صفحات المتجر والطلبات */}
-        <Route element={<SiteLayout />}>
+          {/* صفحات المتجر والطلبات: كل مسار له نسخة واحدة */}
           <Route element={<ShopLayout />}>
+            <Route path="/services" element={<ServicesShowcasePage />} />
             <Route path="/products" element={<ProductsPage />} />
             <Route path="/products/:id" element={<ProductDetailsPage />} />
-            <Route path="/library" element={<Navigate to="/products" replace />} />
-            <Route path="/services" element={<ServicesPage />} />
             <Route path="/cart" element={<CartPage />} />
-            <Route path="/checkout" element={<CheckoutPage />} />
-            <Route path="/confirmation/:orderId" element={<OrderConfirmationPage />} />
-            <Route path="/orders" element={<OrdersPage />} />
-            <Route path="/track/:id" element={<TrackingPage />} />
+            <Route element={<ProtectedRoute />}>
+              <Route path="/checkout" element={<CheckoutPage />} />
+              <Route path="/confirmation/:orderId" element={<OrderConfirmationPage />} />
+              <Route path="/orders" element={<OrdersPage />} />
+              <Route path="/track/:id" element={<TrackingPage />} />
+            </Route>
             <Route path="/quote/:id" element={<QuotePage />} />
             <Route path="/request" element={<RequestLayout />}>
               <Route index element={<Navigate to="photos" replace />} />
@@ -86,21 +78,19 @@ export function AppRouter() {
               <Route path="confirmation" element={<RequestConfirmationPage />} />
             </Route>
             <Route path="/forgot-password" element={<ForgotPasswordPage />} />
-          </Route>
 
-          {/* خدمات الطلب المخصص، الدفع، طلباتي، التتبع */}
-          <Route element={<ShopLayout flow />}>
-            <Route path={SERVICES_ROUTES.root} element={<ServicesShowcasePage />} />
-            <Route path={SERVICES_ROUTES.newOrder} element={<NewOrderPage />} />
-            <Route path={SERVICES_ROUTES.fromImage} element={<OrderFlowPage type="FROM_IMAGE" />} />
-            <Route path={SERVICES_ROUTES.brokenPart} element={<OrderFlowPage type="BROKEN_PART" />} />
+            {/* روابط قديمة: تحوَّل إلى النسخة الوحيدة من كل صفحة */}
+            <Route path="/library" element={<Navigate to="/products" replace />} />
+            <Route path="/services/showcase" element={<Navigate to="/services" replace />} />
+            <Route path="/services/new" element={<Navigate to={ROUTES.customRequest} replace />} />
+            <Route path="/services/from-image" element={<Navigate to={ROUTES.customRequest} replace />} />
+            <Route path="/services/broken-part" element={<Navigate to={ROUTES.customRequest} replace />} />
+            <Route path="/my-orders" element={<Navigate to={ROUTES.orders} replace />} />
+            <Route path="/my-orders/:orderId" element={<RedirectToTracking />} />
+            <Route path="/checkout/:quoteId" element={<Navigate to={ROUTES.orders} replace />} />
 
-            {/* تحتاج جلسة تسجيل دخول لأنها تتصل بالـ API */}
-            <Route element={<ProtectedRoute />}>
-              <Route path={`${CHECKOUT_ROUTES.root}/:quoteId`} element={<QuoteCheckoutPage />} />
-              <Route path={ORDERS_ROUTES.root} element={<MyOrdersPage />} />
-              <Route path={`${ORDERS_ROUTES.root}/:orderId`} element={<OrderTrackingPage />} />
-            </Route>
+            {/* صفحة 404 داخل التخطيط */}
+            <Route path="*" element={<NotFoundPage />} />
           </Route>
         </Route>
 
@@ -108,18 +98,6 @@ export function AppRouter() {
         <Route element={<GuestRoute />}>
           <Route path={ROUTES.login} element={<Suspense fallback={null}><LoginPage /></Suspense>} />
           <Route path={ROUTES.register} element={<Suspense fallback={null}><RegisterPage /></Suspense>} />
-        </Route>
-
-        {/* الصفحات المحمية */}
-        <Route element={<ProtectedRoute />}>
-          {/* هنا مسارات الصفحات التي تتطلب تسجيل الدخول */}
-        </Route>
-
-        {/* صفحة 404 -   */}
-        <Route element={<SiteLayout />}>
-          <Route element={<ShopLayout />}>
-            <Route path="*" element={<NotFoundPage />} />
-          </Route>
         </Route>
       </Routes>
     </>

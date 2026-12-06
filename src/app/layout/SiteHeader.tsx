@@ -6,20 +6,19 @@ import { SERVICES_ROUTES } from '@/features/services/routes'
 import { buttonVariants } from '@/shared/components/ui/buttonVariants'
 import { useTranslation } from '@/shared/hooks/useTranslation'
 import { cn } from '@/shared/lib/utils'
-import { selectCartCount, useCartStore } from '@/shop/features/cart/store/cart.store'
+import { selectCartCount, useCartStore } from '@/features/cart/store/cart.store'
 import { useAuthStore, useLogout } from '@/features/auth'
 import { BrandLogo } from '@/shared/components/layout/BrandLogo'
 import { Container } from '@/shared/components/layout/Container'
 import { LanguageMenu } from '@/shared/components/layout/LanguageMenu'
 import { ThemeToggle } from '@/shared/components/layout/ThemeToggle'
-import { ORDERS_ROUTES } from '@/features/orders/routes'
 
 /* Navbar link styles: the active page is bold and underlined, as in the design. */
 
 // whitespace-nowrap: a link never wraps onto two lines ("من نحن", "تتبع الطلب").
 // Slightly tighter between 1024px and 1280px, normal size from xl.
 const linkClass =
-  'whitespace-nowrap rounded-lg px-2 py-2 text-[13px] transition-colors duration-200 xl:px-3 xl:text-sm'
+  'inline-flex min-h-11 items-center whitespace-nowrap rounded-lg px-2 py-2 text-[13px] transition-colors duration-200 xl:px-3 xl:text-sm'
 
 function navLinkClass({ isActive }: { isActive: boolean }) {
   return cn(
@@ -54,7 +53,7 @@ export function SiteHeader() {
         {t.nav.home}
       </NavLink>
 
-      {/* خدماتنا: active on every /services page (showcase + order steps) */}
+      {/* خدماتنا */}
       <NavLink
         to={SERVICES_ROUTES.root}
         className={() => navLinkClass({ isActive: pathname.startsWith('/services') })}
@@ -76,15 +75,9 @@ export function SiteHeader() {
       </NavLink>
 
       {user && (
-        <>
-          <NavLink to={ORDERS_ROUTES.root} className={navLinkClass} onClick={closeMenu}>
-            {t.nav.orders}
-          </NavLink>
-
-          <NavLink to={ROUTES.orders} className={navLinkClass} onClick={closeMenu}>
-            {t.nav.trackOrder}
-          </NavLink>
-        </>
+        <NavLink to={ROUTES.orders} className={navLinkClass} onClick={closeMenu}>
+          {t.nav.orders}
+        </NavLink>
       )}
     </>
   )
@@ -95,7 +88,7 @@ export function SiteHeader() {
       onClick={closeMenu}
       className={cn(
         buttonVariants({ size: 'lg' }),
-        'group h-10 gap-2.5 whitespace-nowrap rounded-lg px-4 text-sm font-bold xl:px-5',
+        'group h-11 gap-2.5 whitespace-nowrap rounded-lg px-4 text-sm font-bold xl:px-5',
       )}
     >
       {t.nav.login}
@@ -104,7 +97,7 @@ export function SiteHeader() {
   )
 
   const userBox = user ? (
-    <div className="flex h-10 items-center gap-2 rounded-lg bg-muted ps-2 pe-1.5 xl:ps-3">
+    <div className="flex h-11 items-center gap-2 rounded-lg bg-muted ps-2 pe-1.5 xl:ps-3">
       {/* The name only shows from xl: between 1024 and 1280px only the logout icon is shown */}
       <span className="hidden max-w-32 truncate whitespace-nowrap text-sm font-bold xl:inline">
         {user.fullName}
@@ -117,7 +110,7 @@ export function SiteHeader() {
         }}
         aria-label={t.nav.logout}
         title={`${user.fullName} — ${t.nav.logout}`}
-        className="inline-flex size-7 cursor-pointer items-center justify-center rounded-md outline-none transition-colors hover:bg-background focus-visible:ring-2 focus-visible:ring-ring"
+        className="inline-flex size-9 cursor-pointer items-center justify-center rounded-md outline-none transition-colors hover:bg-background focus-visible:ring-2 focus-visible:ring-ring"
       >
         <LogOut className="size-4 rtl:-scale-x-100" />
       </button>
@@ -130,7 +123,7 @@ export function SiteHeader() {
       onClick={closeMenu}
       aria-label={t.nav.cart}
       title={t.nav.cart}
-      className="relative inline-flex size-10 items-center justify-center rounded-lg text-foreground outline-none transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"
+      className="relative inline-flex size-11 items-center justify-center rounded-lg text-foreground outline-none transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"
     >
       <ShoppingCart className="size-5" />
       {cartCount > 0 && (
@@ -171,7 +164,7 @@ export function SiteHeader() {
             onClick={() => setMenuOpen((open) => !open)}
             aria-expanded={menuOpen}
             aria-label={menuOpen ? t.nav.closeMenu : t.nav.openMenu}
-            className="inline-flex size-10 cursor-pointer items-center justify-center rounded-lg border bg-card outline-none transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring lg:hidden"
+            className="inline-flex size-11 cursor-pointer items-center justify-center rounded-lg border bg-card outline-none transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring lg:hidden"
           >
             {menuOpen ? <X className="size-5" /> : <Menu className="size-5" />}
           </button>

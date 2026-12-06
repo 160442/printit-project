@@ -50,7 +50,10 @@ export function CtaBanner() {
             <img
               src="/images/home/gift.svg"
               alt=""
+              width={256}
+              height={256}
               loading="lazy"
+              decoding="async"
               className="gift-float relative z-10 h-52 w-auto drop-shadow-2xl sm:h-64"
             />
           </div>

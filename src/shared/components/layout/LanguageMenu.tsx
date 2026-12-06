@@ -47,7 +47,7 @@ export function LanguageMenu({ className }: { className?: string }) {
         aria-controls={menuId}
         aria-label={t.language.menuLabel}
         onClick={() => setOpen((value) => !value)}
-        className="inline-flex h-9 cursor-pointer items-center gap-2 rounded-lg bg-muted px-3 text-xs font-bold text-foreground outline-none transition-colors duration-200 hover:bg-muted/70 focus-visible:ring-2 focus-visible:ring-ring"
+        className="inline-flex h-11 cursor-pointer items-center gap-2 rounded-lg bg-muted px-3 text-xs font-bold text-foreground outline-none transition-colors duration-200 hover:bg-muted/70 focus-visible:ring-2 focus-visible:ring-ring"
       >
         <Flag lang={lang} className="h-4 w-6 rounded-[3px] border border-black/10" />
         <span>{t.language[lang]}</span>

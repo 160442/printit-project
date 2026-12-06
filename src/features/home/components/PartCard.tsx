@@ -4,7 +4,7 @@ import { Link } from 'react-router'
 import { useTranslation } from '@/shared/hooks/useTranslation'
 import { ROUTES } from '@/shared/lib/routes'
 import { cn } from '@/shared/lib/utils'
-import { useCartStore } from '@/shop/features/cart/store/cart.store'
+import { useCartStore } from '@/features/cart/store/cart.store'
 import { useAddToCart } from '../hooks/useHomeData'
 import type { FeaturedPart } from '../types/home.types'
 
@@ -72,7 +72,10 @@ export function PartCard({ part }: { part: FeaturedPart; index: number }) {
         <img
           src={part.image}
           alt={part.title}
+          width={400}
+          height={Math.round(400 / part.ratio)}
           loading="lazy"
+          decoding="async"
           className="size-full object-cover transition duration-700 ease-out group-hover:scale-105 group-focus-within:scale-105 motion-reduce:transition-none"
         />
       </div>

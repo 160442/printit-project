@@ -69,6 +69,18 @@ export interface ProductVariant {
 export interface PartFilters {
   search?: string
   kinds?: PartKind[]
+  /** 1-based page number. */
+  page?: number
+  /** Items per page (the library design shows 12 cards). */
+  limit?: number
+}
+
+/** One page of the library, plus what is needed to draw the pager. */
+export interface PartsPage {
+  items: Product[]
+  total: number
+  page: number
+  pageSize: number
 }
 
 export interface CartLine {
@@ -106,7 +118,10 @@ export interface Order {
   listSpec?: string
   customerName: string
   awaitingPayment?: boolean
+  /** What the customer owes right now: nothing (paid), the full amount (pending) or cash at the door. */
+  paymentState?: 'pending' | 'paid' | 'on-delivery'
   address: string
+  /** Label of the method the customer chose, e.g. "الدفع عند الاستلام". */
   paymentMethod: string
   /** Photo of the part, when there is one. */
   image?: string

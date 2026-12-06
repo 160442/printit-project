@@ -7,7 +7,6 @@ import { buttonVariants } from '@/shared/components/ui/buttonVariants'
 import { useTranslation } from '@/shared/hooks/useTranslation'
 import { cn } from '@/shared/lib/utils'
 import { Reveal } from './Reveal'
-import { SERVICES_ROUTES } from '@/features/services/routes'
 
 // three.js is heavy: load it in its own chunk so the hero text appears instantly.
 const PrinterHeroViewport = lazy(() =>
@@ -77,7 +76,7 @@ export function HeroSection() {
 
           <div className="flex flex-wrap items-center gap-3">
               <Link
-                to={SERVICES_ROUTES.newOrder}
+                to={ROUTES.customRequest}
                 className={cn(buttonVariants({ size: 'lg' }), heroButton)}
               >
                 {hero.ctaCustom}

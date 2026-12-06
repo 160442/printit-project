@@ -4,7 +4,7 @@ import { Link } from 'react-router'
 import { Container } from '@/shared/components/layout/Container'
 import { buttonVariants } from '@/shared/components/ui/buttonVariants'
 import { cn } from '@/shared/lib/utils'
-import { SERVICES_ROUTES } from '@/features/services/routes'
+import { ROUTES } from '@/shared/lib/routes'
 import { useTranslation } from '@/shared/hooks/useTranslation'
 import { useSteps } from '../hooks/useHomeData'
 import { useNearViewport } from '../hooks/useNearViewport'
@@ -44,7 +44,7 @@ export function StepsSection() {
             </div>
 
             <Link
-              to={SERVICES_ROUTES.newOrder}
+              to={ROUTES.customRequest}
               className={cn(buttonVariants({ size: 'lg' }), 'group shrink-0')}
             >
               {steps.cta}

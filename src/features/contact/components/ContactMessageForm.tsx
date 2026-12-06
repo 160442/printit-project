@@ -9,8 +9,7 @@ import { Button } from '@/shared/components/ui/button'
 import { Input } from '@/shared/components/ui/input'
 import { Textarea } from '@/shared/components/ui/textarea'
 import { usePageText } from '@/shared/i18n/pages'
-
-const STORAGE_KEY = 'printit-contact-messages'
+import { sendContactMessage } from '../api/contact.api'
 
 const FIELD = 'rounded-md shadow-xs transition duration-300 hover:border-highlight hover:shadow-md'
 
@@ -32,20 +31,16 @@ export function ContactMessageForm() {
     register,
     handleSubmit,
     reset,
-    formState: { errors },
+    formState: { errors, isSubmitting },
   } = useForm<z.infer<typeof schema>>({
     resolver: zodResolver(schema),
     defaultValues: { name: '', email: '', message: '' },
   })
 
-  // Demo only: the message stays in this browser, nothing is sent to a server.
-  const onSubmit = (values: z.infer<typeof schema>) => {
+  const onSubmit = async (values: z.infer<typeof schema>) => {
+    setStatus(null)
     try {
-      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '[]')
-      localStorage.setItem(
-        STORAGE_KEY,
-        JSON.stringify([...saved, { ...values, createdAt: new Date().toISOString() }]),
-      )
+      await sendContactMessage(values)
       reset()
       setStatus('success')
     } catch {
@@ -97,6 +92,7 @@ export function ContactMessageForm() {
       <Button
         type="submit"
         size="lg"
+        disabled={isSubmitting}
         className="group rounded-md bg-[#3b1d55] text-white hover:border-primary hover:bg-[#4a2570]"
       >
         {contact.submit}

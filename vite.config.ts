@@ -26,6 +26,21 @@ export default defineConfig(({ mode }) => {
         '@': path.resolve(import.meta.dirname, './src'),
       },
     },
+    build: {
+      rollupOptions: {
+        output: {
+          // Split the heavy libraries out of the main bundle so they cache separately.
+          // three.js is deliberately left alone: the printer simulator already loads it lazily.
+          manualChunks(id: string) {
+            if (!id.includes('node_modules') || id.includes('/three/')) return undefined
+            if (/node_modules\/(react|react-dom|react-router|scheduler)\//.test(id)) return 'react-vendor'
+            if (id.includes('@tanstack')) return 'query-vendor'
+            if (id.includes('react-hook-form') || id.includes('/zod/') || id.includes('@hookform')) return 'forms-vendor'
+            return undefined
+          },
+        },
+      },
+    },
     server: {
       // The backend's CORS allows FRONTEND_URL (localhost:3002 / 3001). Use the same hostname
       // (`localhost`, not `127.0.0.1`) or the session cookie will not be sent.

@@ -1,27 +1,15 @@
-
 import { Navigate, Outlet, useLocation } from 'react-router'
 import { useAuthStore } from '@/features/auth'
-import { ROUTES } from '@/shared/lib/routes'
+import { env } from '@/shared/lib/env'
 
+/** Prevents private order data from being requested or rendered for signed-out visitors. */
 export function ProtectedRoute() {
   const user = useAuthStore((state) => state.user)
   const isInitializing = useAuthStore((state) => state.isInitializing)
   const location = useLocation()
 
-  // انتظار التحقق من جلسة المستخدم
+  // Keep the existing demo/mock experience unchanged.
+  if (env.useMockApi) return <Outlet />
   if (isInitializing) return null
-
-  // إذا لم يكن مسجلاً، نعيده إلى تسجيل الدخول
-  if (!user) {
-    return (
-      <Navigate
-        to={ROUTES.login}
-        replace
-        state={{ from: location }}
-      />
-    )
-  }
-
-  // المستخدم مسجل الدخول، اسمح له بفتح الصفحة
-  return <Outlet />
+  return user ? <Outlet /> : <Navigate to="/login" replace state={{ from: location }} />
 }

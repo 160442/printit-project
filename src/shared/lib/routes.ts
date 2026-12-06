@@ -6,7 +6,6 @@ export const ROUTES = {
   customRequest: '/request/photos',
   cart: '/cart',
   orders: '/orders',
-  help: '/help',
   about: '/about',
   contact: '/contact',
   login: '/login',

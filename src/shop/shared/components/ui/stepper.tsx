@@ -26,8 +26,8 @@ export function Stepper({
               <span
                 className={cn(
                   'flex size-7 shrink-0 items-center justify-center border text-xs font-bold',
-                  done && 'border-[#ffcc09] bg-[#ffcc09] text-[#3b1d55]',
-                  active && 'border-[#ffcc09] bg-card text-foreground ring-2 ring-[#ffcc09]/20',
+                  done && 'border-primary bg-primary text-[#3b1d55]',
+                  active && 'border-primary bg-card text-foreground ring-2 ring-primary/20',
                   !done && !active && 'border-border bg-card text-muted-foreground',
                 )}
               >
@@ -38,7 +38,7 @@ export function Stepper({
               </span>
             </button>
             {index < steps.length - 1 && (
-              <span className={cn('h-px w-4 shrink-0', done ? 'bg-[#ffcc09]' : 'bg-[#dcd3ea]')} />
+              <span className={cn('h-px w-4 shrink-0', done ? 'bg-primary' : 'bg-[#dcd3ea]')} />
             )}
           </li>
         )
