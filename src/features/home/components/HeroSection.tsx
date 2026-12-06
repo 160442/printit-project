@@ -51,13 +51,13 @@ export function HeroSection() {
     <section>
       {/* On large screens the hero is exactly one screen tall (minus the 4.75rem
           header and the 2rem announcement bar), so the whole printer is visible without scrolling. */}
-      <Container className="grid items-center gap-4 py-8 lg:h-[calc(100svh-6.75rem)] lg:max-h-184 lg:min-h-136 lg:grid-cols-12 lg:gap-6 lg:py-6">
-        {/* Text column: wider (7 of 12) so the 72px heading keeps its two lines */}
-        <Reveal className="space-y-6 lg:col-span-7">
-          <h1 className="isolate text-start text-[40px] font-bold leading-[1.3] text-foreground sm:text-[56px] lg:text-[62px] lg:leading-[93.6px] lg:tracking-[-1.8px]">
-            <span className="lg:whitespace-nowrap">{hero.line1}</span>
+      <Container className="grid items-center gap-4 py-8 lg:h-[calc(100svh-6.75rem)] lg:max-h-184 lg:min-h-136 lg:grid-cols-12 lg:gap-8 lg:py-6">
+        {/* The text and 3D printer get separate, non-overlapping columns on desktop. */}
+        <Reveal className="min-w-0 space-y-6 lg:col-span-6">
+          <h1 className="isolate max-w-[680px] text-start text-[40px] font-bold leading-[1.22] text-foreground sm:text-[56px] lg:text-[clamp(2.7rem,4.25vw,3.65rem)] lg:leading-[1.16] lg:tracking-[-0.04em] [overflow-wrap:anywhere]">
+            <span>{hero.line1}</span>
             <br />
-            <span className="lg:whitespace-nowrap">
+            <span>
               {hero.line2}{' '}
               {/* Yellow marker stroke under the last words, slightly tilted like the design */}
               <span className="relative inline-block">
@@ -98,7 +98,7 @@ export function HeroSection() {
           </p>
         </Reveal>
 
-        <Reveal delay={160} className="relative h-88 sm:h-112 lg:col-span-5 lg:h-full">
+        <Reveal delay={160} className="relative min-w-0 h-88 sm:h-112 lg:col-span-6 lg:h-full">
           {showPrinter && (
             <Suspense fallback={<div className="size-full" />}>
               <PrinterHeroViewport />

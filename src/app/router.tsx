@@ -29,13 +29,10 @@ const QuotePage = lazy(() =>
     ? import('@/pages/QuotePage').then((m) => ({ default: m.QuotePage }))
     : import('@/pages/LiveQuotePage').then((m) => ({ default: m.LiveQuotePage })),
 )
-const RequestPhotosPage = lazy(() => import('@/pages/RequestPhotosPage').then((m) => ({ default: m.RequestPhotosPage })))
-const RequestMeasurementsPage = lazy(() => import('@/pages/RequestMeasurementsPage').then((m) => ({ default: m.RequestMeasurementsPage })))
-const RequestUsagePage = lazy(() => import('@/pages/RequestUsagePage').then((m) => ({ default: m.RequestUsagePage })))
-const RequestReviewPage = lazy(() => import('@/pages/RequestReviewPage').then((m) => ({ default: m.RequestReviewPage })))
-const RequestConfirmationPage = lazy(() => import('@/pages/RequestConfirmationPage').then((m) => ({ default: m.RequestConfirmationPage })))
+const ServicesPage = lazy(() => import('@/pages/ServicesPage').then((m) => ({ default: m.ServicesPage })))
+const BrokenPartOrderPage = lazy(() => import('@/pages/OrderFlowPage').then((m) => ({ default: () => <m.OrderFlowPage type="BROKEN_PART" /> })))
+const FromImageOrderPage = lazy(() => import('@/pages/OrderFlowPage').then((m) => ({ default: () => <m.OrderFlowPage type="FROM_IMAGE" /> })))
 const NotFoundPage = lazy(() => import('@/pages/NotFoundPage').then((m) => ({ default: m.NotFoundPage })))
-const RequestLayout = lazy(() => import('@/pages/RequestLayout').then((m) => ({ default: m.RequestLayout })))
 
 /** Old `/my-orders/:orderId` links keep working: they land on the one tracking page. */
 function RedirectToTracking() {
@@ -69,28 +66,27 @@ export function AppRouter() {
               <Route path="/track/:id" element={<TrackingPage />} />
             </Route>
             <Route path="/quote/:id" element={<QuotePage />} />
-            <Route path="/request" element={<RequestLayout />}>
-              <Route index element={<Navigate to="photos" replace />} />
-              <Route path="photos" element={<RequestPhotosPage />} />
-              <Route path="measurements" element={<RequestMeasurementsPage />} />
-              <Route path="usage" element={<RequestUsagePage />} />
-              <Route path="review" element={<RequestReviewPage />} />
-              <Route path="confirmation" element={<RequestConfirmationPage />} />
-            </Route>
+            {/* Old wizard links now enter the single Figma custom-order flow. */}
+            <Route path="/request" element={<Navigate to={ROUTES.customRequest} replace />} />
+            <Route path="/request/:step" element={<Navigate to={ROUTES.customRequest} replace />} />
             <Route path="/forgot-password" element={<ForgotPasswordPage />} />
 
             {/* روابط قديمة: تحوَّل إلى النسخة الوحيدة من كل صفحة */}
             <Route path="/library" element={<Navigate to="/products" replace />} />
             <Route path="/services/showcase" element={<Navigate to="/services" replace />} />
-            <Route path="/services/new" element={<Navigate to={ROUTES.customRequest} replace />} />
-            <Route path="/services/from-image" element={<Navigate to={ROUTES.customRequest} replace />} />
-            <Route path="/services/broken-part" element={<Navigate to={ROUTES.customRequest} replace />} />
             <Route path="/my-orders" element={<Navigate to={ROUTES.orders} replace />} />
             <Route path="/my-orders/:orderId" element={<RedirectToTracking />} />
             <Route path="/checkout/:quoteId" element={<Navigate to={ROUTES.orders} replace />} />
 
             {/* صفحة 404 داخل التخطيط */}
             <Route path="*" element={<NotFoundPage />} />
+          </Route>
+
+          {/* Custom-order screens use the Figma service styling (no generic shop card overrides). */}
+          <Route element={<ShopLayout flow />}>
+            <Route path="/services/new" element={<ServicesPage />} />
+            <Route path="/services/from-image" element={<FromImageOrderPage />} />
+            <Route path="/services/broken-part" element={<BrokenPartOrderPage />} />
           </Route>
         </Route>
 

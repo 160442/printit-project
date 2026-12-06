@@ -1,5 +1,6 @@
 import { Link } from 'react-router'
 import { ArrowLeftIcon } from '@/shared/components/icons/arrow-left-icon'
+import { Container } from '@/shared/components/layout/Container'
 import {
   SERVICE_SHOWCASE_ITEMS,
   SERVICES_SHOWCASE_COPY as COPY,
@@ -11,7 +12,7 @@ import { ServiceShowcaseSection } from '@/features/services/components/ServiceSh
 export function ServicesShowcase() {
   return (
     <div>
-      <div className="mx-auto w-full max-w-[1440px] px-5 py-6 md:px-10 lg:px-16 xl:px-[100px]">
+      <Container className="py-6">
         <h1 className="py-[10px] text-4xl leading-[1.45] font-bold whitespace-pre-line text-foreground sm:text-[47px]">
           {COPY.heading}
         </h1>
@@ -26,10 +27,10 @@ export function ServicesShowcase() {
             />
           ))}
         </div>
-      </div>
+      </Container>
 
       <section className="mt-6 bg-primary">
-        <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-6 px-5 py-12 md:px-10 lg:px-16 xl:px-[100px] md:flex-row md:items-end md:justify-between">
+        <Container className="flex flex-col gap-6 py-12 md:flex-row md:items-end md:justify-between">
           <div className="text-start">
             <p className="text-sm text-brand">{COPY.closing.kicker}</p>
             <h2 className="mt-2 text-4xl leading-[1.45] font-bold text-brand sm:text-[47px]">
@@ -43,7 +44,7 @@ export function ServicesShowcase() {
             {COPY.closing.cta}
             <ArrowLeftIcon className="size-4 rtl:rotate-0 ltr:rotate-180" />
           </Link>
-        </div>
+        </Container>
       </section>
     </div>
   )

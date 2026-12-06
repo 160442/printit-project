@@ -3,7 +3,7 @@ export const ROUTES = {
   howItWorks: '/#how-it-works',
   solutions: '/#solutions',
   library: '/products',
-  customRequest: '/request/photos',
+  customRequest: '/services/new',
   cart: '/cart',
   orders: '/orders',
   about: '/about',

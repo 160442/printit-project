@@ -29,10 +29,11 @@ export default defineConfig(({ mode }) => {
     build: {
       rollupOptions: {
         output: {
-          // Split the heavy libraries out of the main bundle so they cache separately.
-          // three.js is deliberately left alone: the printer simulator already loads it lazily.
+          // Split heavy libraries out of the main bundle so they cache separately.
+          // The printer itself is already lazy; keep Three.js in its own lazy vendor chunk.
           manualChunks(id: string) {
-            if (!id.includes('node_modules') || id.includes('/three/')) return undefined
+            if (!id.includes('node_modules')) return undefined
+            if (id.includes('/node_modules/three/')) return 'three-vendor'
             if (/node_modules\/(react|react-dom|react-router|scheduler)\//.test(id)) return 'react-vendor'
             if (id.includes('@tanstack')) return 'query-vendor'
             if (id.includes('react-hook-form') || id.includes('/zod/') || id.includes('@hookform')) return 'forms-vendor'

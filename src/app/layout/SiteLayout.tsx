@@ -11,7 +11,8 @@ export function SiteLayout() {
   const { pathname } = useLocation()
   // The services showcase ends with its own yellow band (leading to the order flow),
   // so the shared one is skipped there to avoid showing it twice.
-  const showCtaStrip = pathname !== SERVICES_ROUTES.root
+  const isOrderFlow = pathname.startsWith('/services/') || pathname.startsWith('/request')
+  const showCtaStrip = pathname !== SERVICES_ROUTES.root && !isOrderFlow
 
   return (
     <div className="flex min-h-screen flex-col">

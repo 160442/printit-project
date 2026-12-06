@@ -259,17 +259,25 @@ export function CheckoutPage() {
               </div>
             )}
 
-            {paymentMethod === 'transfer' && (
+            {paymentMethod === 'transfer' && env.useMockApi && (
               <div className="flex items-start gap-3 rounded-[8px] bg-muted p-4 text-xs leading-loose text-muted-foreground">
                 <Landmark className="mt-0.5 size-5 shrink-0 text-foreground" aria-hidden />
                 <p>
-                  بعد تأكيد الطلب سنعرض لك بيانات الحساب البنكي ورقم الطلب لإتمام التحويل، ويبدأ التصنيع فور وصول الحوالة.
+                  هذا خيار تجريبي محلي فقط؛ لا تُنشأ حوالة مصرفية فعلية من هذه النسخة.
                 </p>
               </div>
             )}
 
+            {!env.useMockApi && paymentMethod === 'card' && (
+              <p role="status" className="rounded-lg bg-muted p-3 text-xs leading-relaxed text-muted-foreground">
+                لا تُدخلي بيانات بطاقة حقيقية هنا. حقول البطاقة للتحقق التجريبي فقط ولا تُرسل إلى الخادم؛ بعد إنشاء الطلب ستجدين زر الدفع التجريبي في صفحة التتبع.
+              </p>
+            )}
+
             <p className="text-xs leading-relaxed text-muted-foreground">
-              الدفع عند الاستلام متاح ضمن الخيارات الموثّقة، ويعتمد الطلب وفق تأكيد طريقة الدفع المختارة.
+              {env.useMockApi
+                ? 'خيارات الدفع في هذا الوضع تجريبية ولا تنفّذ تحويلاً أو تحصيلاً حقيقياً.'
+                : 'التحويل البنكي والدفع عند الاستلام غير مدعومين من واجهة API الحالية؛ المتاح هو إنشاء الطلب ثم تجربة الدفع من صفحة التتبع.'}
             </p>
           </section>
 

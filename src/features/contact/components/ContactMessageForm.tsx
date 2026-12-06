@@ -15,7 +15,7 @@ const FIELD = 'rounded-md shadow-xs transition duration-300 hover:border-highlig
 
 export function ContactMessageForm() {
   const { contact } = usePageText()
-  const [status, setStatus] = useState<'success' | 'failed' | null>(null)
+  const [status, setStatus] = useState<'success' | 'saved-locally' | 'failed' | null>(null)
 
   const schema = useMemo(
     () =>
@@ -40,9 +40,9 @@ export function ContactMessageForm() {
   const onSubmit = async (values: z.infer<typeof schema>) => {
     setStatus(null)
     try {
-      await sendContactMessage(values)
+      const result = await sendContactMessage(values)
       reset()
-      setStatus('success')
+      setStatus(result.delivered ? 'success' : 'saved-locally')
     } catch {
       setStatus('failed')
     }
@@ -84,8 +84,12 @@ export function ContactMessageForm() {
       </FormField>
 
       {status && (
-        <Alert variant={status === 'success' ? 'success' : 'error'}>
-          {status === 'success' ? contact.success : contact.failed}
+        <Alert variant={status === 'failed' ? 'error' : status === 'saved-locally' ? 'error' : 'success'}>
+          {status === 'success'
+            ? contact.success
+            : status === 'saved-locally'
+              ? contact.savedLocally
+              : contact.failed}
         </Alert>
       )}
 

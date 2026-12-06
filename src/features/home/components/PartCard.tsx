@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 import { Check, Images, LoaderCircle, ShoppingCart } from 'lucide-react'
 import { Link } from 'react-router'
 import { useTranslation } from '@/shared/hooks/useTranslation'
@@ -29,8 +29,16 @@ export function PartCard({ part }: { part: FeaturedPart; index: number }) {
   const { mutate, isPending, isSuccess, isError, reset } = useAddToCart()
 
   const addToCart = useCartStore((state) => state.add)
+  const addInFlight = useRef(false)
+  const lastAddAt = useRef(0)
 
-  const handleAdd = () =>
+  const handleAdd = () => {
+    const now = Date.now()
+    // Ignore the second click of a double-click, including when a fast mutation
+    // settles between the two click events.
+    if (addInFlight.current || isPending || now - lastAddAt.current < 800) return
+    addInFlight.current = true
+    lastAddAt.current = now
     mutate(part.id, {
       onSuccess: () => {
         if (part.variantId && part.price !== undefined) {
@@ -41,7 +49,14 @@ export function PartCard({ part }: { part: FeaturedPart; index: number }) {
         if (!product) return
         addToCart({ ...product, variantId: `home-${part.id}`, name: part.title, image: part.image })
       },
+      onError: () => {
+        // The mutation status also drives the visible error state.
+      },
+      onSettled: () => {
+        addInFlight.current = false
+      },
     })
+  }
 
   // Show the result for a moment, then go back to the normal button.
   useEffect(() => {
@@ -61,13 +76,13 @@ export function PartCard({ part }: { part: FeaturedPart; index: number }) {
 
   return (
     <article
-  className={cn(
-    'group relative overflow-hidden rounded-2xl bg-muted shadow-sm ring-1 ring-black/5 transition duration-500 ease-out',
-    'hover:-translate-y-2 hover:shadow-2xl hover:shadow-brand/25',
-    'focus-within:-translate-y-2 focus-within:shadow-2xl',
-    'motion-reduce:transition-none',
-  )}
->
+      className={cn(
+        'group relative overflow-hidden rounded-2xl bg-muted shadow-sm ring-1 ring-black/5 transition duration-500 ease-out',
+        'hover:-translate-y-2 hover:shadow-2xl hover:shadow-brand/25',
+        'focus-within:-translate-y-2 focus-within:shadow-2xl',
+        'motion-reduce:transition-none',
+      )}
+    >
       <div style={{ aspectRatio: part.ratio }}>
         <img
           src={part.image}

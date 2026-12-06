@@ -110,7 +110,7 @@ export function SiteHeader() {
         }}
         aria-label={t.nav.logout}
         title={`${user.fullName} — ${t.nav.logout}`}
-        className="inline-flex size-9 cursor-pointer items-center justify-center rounded-md outline-none transition-colors hover:bg-background focus-visible:ring-2 focus-visible:ring-ring"
+        className="inline-flex size-11 min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-md outline-none transition-colors hover:bg-background focus-visible:ring-2 focus-visible:ring-ring"
       >
         <LogOut className="size-4 rtl:-scale-x-100" />
       </button>
@@ -139,7 +139,7 @@ export function SiteHeader() {
       {/* Same container width as the rest of the project (no max-w override) */}
       <Container className="flex h-[72px] items-center gap-3 lg:h-[76px] xl:gap-4">
         {/* Brand logo */}
-        <Link to={ROUTES.home} aria-label={t.nav.brandAria} onClick={closeMenu} className="shrink-0">
+        <Link to={ROUTES.home} aria-label={t.nav.brandAria} onClick={closeMenu} className="inline-flex min-h-11 shrink-0 items-center">
           <BrandLogo size="sm" animated />
         </Link>
 
@@ -194,7 +194,7 @@ export function SiteHeader() {
                       closeMenu()
                       logout()
                     }}
-                    className={cn(buttonVariants({ variant: 'outline', size: 'sm' }))}
+                    className={cn(buttonVariants({ variant: 'outline', size: 'sm' }), 'min-h-11 px-4')}
                   >
                     {t.nav.logout}
                   </button>

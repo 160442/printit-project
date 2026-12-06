@@ -1,10 +1,7 @@
-/**
- * Services route paths.
- *
- * `/services` is the single services page (showcase). The custom-order wizard lives in the shop
- * under `/request/*`; the old `/services/*` order URLs redirect there (see app/router.tsx).
- */
+/** Public service showcase and the Figma-matched custom-order flow routes. */
 export const SERVICES_ROUTES = {
-  /** Services showcase. */
   root: '/services',
+  newOrder: '/services/new',
+  fromImage: '/services/from-image',
+  brokenPart: '/services/broken-part',
 } as const
