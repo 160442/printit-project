@@ -1,0 +1,16 @@
+export const ROUTES = {
+  home: '/',
+  howItWorks: '/#how-it-works',
+  solutions: '/#solutions',
+  library: '/products',
+  customRequest: '/services/new',
+  cart: '/cart',
+  orders: '/orders',
+  about: '/about',
+  contact: '/contact',
+  login: '/login',
+  register: '/register',
+  account: '/account',
+  forgotPassword: '/forgot-password',
+  resetPassword: '/reset-password',
+} as const

@@ -1,0 +1,8 @@
+export { CtaBanner } from './components/CtaBanner'
+export { FeaturedPartsSection } from './components/FeaturedPartsSection'
+export { HeroSection } from './components/HeroSection'
+export { HomeBackdrop } from './components/HomeBackdrop'
+export { ServicesSection } from './components/ServicesSection'
+export { SolutionsSection } from './components/SolutionsSection'
+export { StepsSection } from './components/StepsSection'
+export { TrustBar } from './components/TrustBar'
