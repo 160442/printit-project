@@ -13,7 +13,11 @@ function emailField(v: ValidationMessages) {
 }
 
 function newPasswordField(v: ValidationMessages) {
-  return z.string().max(PASSWORD_MAX_LENGTH, v.passwordMax).regex(STRONG_PASSWORD, v.passwordWeak)
+  return z
+    .string()
+    .max(PASSWORD_MAX_LENGTH, v.passwordMax)
+    .refine((val) => new TextEncoder().encode(val).length <= 72, v.passwordMax)
+    .regex(STRONG_PASSWORD, v.passwordWeak)
 }
 
 export function createLoginSchema(v: ValidationMessages) {
@@ -38,5 +42,41 @@ export function createRegisterSchema(v: ValidationMessages) {
     })
 }
 
+export function createUpdateMeSchema(v: ValidationMessages) {
+  return z.object({
+    fullName: z.string().trim().min(2, v.nameMin).max(150),
+    phone: z.string().trim().regex(PHONE_PATTERN, v.phoneInvalid),
+  })
+}
+
+export function createChangePasswordSchema(v: ValidationMessages) {
+  return z
+    .object({
+      currentPassword: z.string().min(1, v.passwordRequired),
+      newPassword: newPasswordField(v),
+      confirmPassword: z.string().min(1, v.confirmRequired),
+    })
+    .refine((values) => values.newPassword === values.confirmPassword, {
+      message: v.passwordMismatch,
+      path: ['confirmPassword'],
+    })
+}
+
+export function createResetPasswordSchema(v: ValidationMessages) {
+  return z
+    .object({
+      otp: z.string().trim().regex(/^\d{6}$/, 'أدخل رمز التحقق المكوّن من 6 أرقام'),
+      newPassword: newPasswordField(v),
+      confirmPassword: z.string().min(1, v.confirmRequired),
+    })
+    .refine((values) => values.newPassword === values.confirmPassword, {
+      message: v.passwordMismatch,
+      path: ['confirmPassword'],
+    })
+}
+
 export type LoginValues = z.infer<ReturnType<typeof createLoginSchema>>
 export type RegisterValues = z.infer<ReturnType<typeof createRegisterSchema>>
+export type UpdateMeValues = z.infer<ReturnType<typeof createUpdateMeSchema>>
+export type ChangePasswordValues = z.infer<ReturnType<typeof createChangePasswordSchema>>
+export type ResetPasswordValues = z.infer<ReturnType<typeof createResetPasswordSchema>>

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router'
-import { ArrowLeft, LogOut, Menu, ShoppingCart, X } from 'lucide-react'
+import { ArrowLeft, LogOut, Menu, ShoppingCart, User, X } from 'lucide-react'
 import { ROUTES } from '@/shared/lib/routes'
 import { SERVICES_ROUTES } from '@/features/services/routes'
 import { buttonVariants } from '@/shared/components/ui/buttonVariants'
@@ -8,11 +8,11 @@ import { useTranslation } from '@/shared/hooks/useTranslation'
 import { cn } from '@/shared/lib/utils'
 import { selectCartCount, useCartStore } from '@/features/cart/store/cart.store'
 import { useAuthStore, useLogout } from '@/features/auth'
+import { NotificationsBell } from '@/features/notifications/components/NotificationsBell'
 import { BrandLogo } from '@/shared/components/layout/BrandLogo'
 import { Container } from '@/shared/components/layout/Container'
 import { LanguageMenu } from '@/shared/components/layout/LanguageMenu'
 import { ThemeToggle } from '@/shared/components/layout/ThemeToggle'
-import { NotificationsBell } from '@/features/notifications/components/NotificationsBell'
 
 /* Navbar link styles: the active page is bold and underlined, as in the design. */
 
@@ -135,6 +135,18 @@ export function SiteHeader() {
     </Link>
   )
 
+  const accountLink = user ? (
+    <Link
+      to={ROUTES.account}
+      onClick={closeMenu}
+      aria-label="حسابي"
+      title="حسابي"
+      className="relative inline-flex size-11 items-center justify-center rounded-lg text-foreground outline-none transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"
+    >
+      <User className="size-5" />
+    </Link>
+  ) : null
+
   return (
     <header className="sticky top-0 z-30 border-b bg-card/95 backdrop-blur-sm">
       {/* Same container width as the rest of the project (no max-w override) */}
@@ -159,6 +171,7 @@ export function SiteHeader() {
 
           {user && <NotificationsBell />}
           {cartLink}
+          {accountLink}
 
           {/* Mobile menu button */}
           <button

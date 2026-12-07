@@ -10,4 +10,7 @@ export const ROUTES = {
   contact: '/contact',
   login: '/login',
   register: '/register',
+  account: '/account',
+  forgotPassword: '/forgot-password',
+  resetPassword: '/reset-password',
 } as const

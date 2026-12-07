@@ -1,11 +1,9 @@
 import { apiClient } from '@/shared/lib/axios'
+import { env } from '@/shared/lib/env'
 import type { AppNotification, NotificationsResponse } from '../types/notification.types'
 
-/**
- * Notifications run on local mock data for now (the backend endpoint is not ready).
- * When the backend is ready, set this to false and the real /notifications calls below are used.
- */
-const USE_MOCK_NOTIFICATIONS = true
+/** Mock data only when the whole app runs in mock mode (VITE_USE_MOCK_API=true). Otherwise the real backend is used. */
+const USE_MOCK_NOTIFICATIONS = env.useMockApi
 
 const mockNotifications: AppNotification[] = [
   { id: 'mock-1', orderId: 'ORD-1024', type: 'ORDER_STATUS_CHANGED', title: 'طلبك جاهز للتسليم', message: 'انتهينا من تجهيز القطعة الخاصة بك.', readAt: null, createdAt: new Date(Date.now() - 2 * 60_000).toISOString() },

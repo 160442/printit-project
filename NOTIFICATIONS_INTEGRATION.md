@@ -17,7 +17,7 @@ in. Polling stops when the component is disabled/unmounted or the browser tab is
 the background. Signing out clears the React Query cache through the existing auth
 provider subscription.
 
-Production uses `VITE_USE_MOCK_API=false` and `VITE_API_URL=/api/v1`. Netlify and
+Mock notifications are used only when `VITE_USE_MOCK_API=true` (local demo). Production uses `VITE_USE_MOCK_API=false` and `VITE_API_URL=/api/v1`. Netlify and
 Vercel route `/api/*` and `/media/*` through the existing Render backend proxy rules.
 
 The backend must implement the agreed response contract and set its session cookie

@@ -42,4 +42,24 @@ export const authHttp: AuthApi = {
     const { data } = await apiClient.get<UserPayload>('/auth/me')
     return extractUser(data)
   },
+
+  async updateMe(input) {
+    const { data } = await apiClient.patch<UserPayload>('/auth/me', input)
+    return extractUser(data)
+  },
+
+  async changePassword(input) {
+    const { data } = await apiClient.post<{ message: string }>('/auth/change-password', input)
+    return data
+  },
+
+  async forgotPassword(input) {
+    const { data } = await apiClient.post<{ message: string }>('/auth/forgot-password', input)
+    return data
+  },
+
+  async resetPassword(input) {
+    const { data } = await apiClient.post<{ message: string }>('/auth/reset-password', input)
+    return data
+  },
 }

@@ -3,6 +3,7 @@ import { Bell, Package, Truck, X } from 'lucide-react'
 import { useAuthStore } from '@/features/auth'
 import { useTranslation } from '@/shared/hooks/useTranslation'
 import { cn } from '@/shared/lib/utils'
+import { formatOrderNumber } from '@/features/orders/lib/orderNumber'
 import { useNotifications } from '../hooks/useNotifications'
 
 function timeAgo(value: string, lang: string) {
@@ -105,7 +106,7 @@ export function NotificationsBell() {
                     <span className="mt-1.5 flex items-center gap-2 text-[11px] text-muted-foreground">
                       <span>{timeAgo(item.createdAt, lang)}</span>
                       <span aria-hidden="true">·</span>
-                      <span>{labels.order} #{item.orderId}</span>
+                      <span>{labels.order} {formatOrderNumber(item.orderId)}</span>
                     </span>
                   </span>
                 </button>

@@ -80,6 +80,15 @@ export function LoginForm() {
         />
       </FormField>
 
+      <div className="flex justify-end">
+        <Link
+          to={ROUTES.forgotPassword}
+          className="text-xs font-semibold text-primary underline-offset-4 hover:underline"
+        >
+          نسيت كلمة المرور؟
+        </Link>
+      </div>
+
       
 <Button
   type="submit"

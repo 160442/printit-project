@@ -164,7 +164,12 @@ function DimensionInput({
         placeholder={placeholder}
         aria-invalid={invalid || undefined}
         aria-describedby={describedBy}
-        onChange={(event) => onChange(event.target.value)}
+        onChange={(event) => {
+          const sanitized = event.target.value
+            .replace(/[^0-9.]/g, '')
+            .replace(/(\..*)\./g, '$1')
+          onChange(sanitized)
+        }}
         className={cn(control, 'h-10 w-full')}
       />
     </div>

@@ -24,6 +24,8 @@ const OrderConfirmationPage = lazy(() => import('@/pages/OrderConfirmationPage')
 const OrdersPage = lazy(() => import('@/pages/OrdersPage').then((m) => ({ default: m.OrdersPage })))
 const TrackingPage = lazy(() => import('@/pages/TrackingPage').then((m) => ({ default: m.TrackingPage })))
 const ForgotPasswordPage = lazy(() => import('@/pages/ForgotPasswordPage').then((m) => ({ default: m.ForgotPasswordPage })))
+const ResetPasswordPage = lazy(() => import('@/pages/ResetPasswordPage').then((m) => ({ default: m.ResetPasswordPage })))
+const AccountPage = lazy(() => import('@/pages/AccountPage').then((m) => ({ default: m.AccountPage })))
 const QuotePage = lazy(() =>
   env.useMockApi
     ? import('@/pages/QuotePage').then((m) => ({ default: m.QuotePage }))
@@ -94,6 +96,15 @@ export function AppRouter() {
         <Route element={<GuestRoute />}>
           <Route path={ROUTES.login} element={<Suspense fallback={null}><LoginPage /></Suspense>} />
           <Route path={ROUTES.register} element={<Suspense fallback={null}><RegisterPage /></Suspense>} />
+          <Route path={ROUTES.forgotPassword} element={<Suspense fallback={null}><ForgotPasswordPage /></Suspense>} />
+          <Route path={ROUTES.resetPassword} element={<Suspense fallback={null}><ResetPasswordPage /></Suspense>} />
+        </Route>
+
+        {/* الصفحات المحمية */}
+        <Route element={<ProtectedRoute />}>
+          <Route element={<SiteLayout />}>
+            <Route path={ROUTES.account} element={<Suspense fallback={null}><AccountPage /></Suspense>} />
+          </Route>
         </Route>
       </Routes>
     </>

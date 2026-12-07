@@ -25,4 +25,6 @@ dist-ssr
 .env
 .env.*
 !.env.example
-notepad .gitignore
+
+# Local Netlify folder
+.netlify

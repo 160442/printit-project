@@ -66,4 +66,33 @@ export const authMock: AuthApi = {
     if (!user) throw httpError(401, 'UNAUTHORIZED')
     return user
   },
+
+  async updateMe(input) {
+    await delay(250)
+    const user = readSession()
+    if (!user) throw httpError(401, 'UNAUTHORIZED')
+    const updated = {
+      ...user,
+      ...(input.fullName !== undefined ? { fullName: input.fullName } : {}),
+      ...(input.phone !== undefined ? { phone: input.phone } : {}),
+    }
+    localStorage.setItem(SESSION_KEY, JSON.stringify(updated))
+    return updated
+  },
+
+  async changePassword() {
+    await delay(300)
+    localStorage.removeItem(SESSION_KEY)
+    return { message: 'Password changed successfully' }
+  },
+
+  async forgotPassword() {
+    await delay(300)
+    return { message: 'If the account is eligible, a password reset code will be sent.' }
+  },
+
+  async resetPassword() {
+    await delay(300)
+    return { message: 'Password reset successfully' }
+  },
 }
