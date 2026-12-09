@@ -1,9 +1,11 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useAuthStore } from '@/features/auth'
 import { notificationsApi } from '../api/notifications.api'
 
-const notificationsKey = ['notifications']
 
 export function useNotifications(enabled: boolean) {
+  const userId = useAuthStore((state) => state.user?.id)
+  const notificationsKey = ['notifications', userId]
   const queryClient = useQueryClient()
   const list = useQuery({
     queryKey: [...notificationsKey, 'list'],

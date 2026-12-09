@@ -2,6 +2,7 @@ import { apiClient } from '@/shared/lib/axios'
 import { getApiErrorStatus } from '@/shared/lib/apiError'
 import { photoFiles } from '@/features/quote/lib/photoFiles'
 import type { QuoteDraft } from '@/features/quote/types'
+import type { RequestAttachment } from '@/features/services/types/custom-request.types'
 
 export interface CustomRequest {
   id: string
@@ -10,6 +11,9 @@ export interface CustomRequest {
   reviewNote: string | null
   rejectionReason: string | null
   quoteId: string | null
+  /** Returned by GET /custom-requests/:id; used to pre-fill the NEEDS_INFO re-submit form. */
+  description?: string
+  attachments?: RequestAttachment[]
 }
 
 export interface LiveQuote {

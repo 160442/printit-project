@@ -60,12 +60,6 @@ export function OrdersPage() {
               )}
             </h2>
             <div className="mt-4 flex flex-wrap justify-end gap-2">
-              <button type="button" className={outline}>
-                عناوين التوصيل
-              </button>
-              <button type="button" className={outline}>
-                المفضلة
-              </button>
               <span aria-current="page" className={solid}>
                 طلباتي
               </span>

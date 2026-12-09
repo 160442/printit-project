@@ -10,12 +10,22 @@ interface OrderImageUploaderProps {
   onChange: (files: File[]) => void
   /** Validation error owned by the parent (e.g. "add at least one image"). */
   error?: string | null
+  /** Upper bound for `files` (default: the shared limit). Lower it when other images already count. */
+  maxImages?: number
+  /** Shorter dropzone for forms that sit inside a card (e.g. re-submitting a request). */
+  compact?: boolean
 }
 
 const signature = (file: File) => `${file.name}:${file.size}:${file.lastModified}`
 
 /** Drag & drop / picker dropzone (white, 298px, 15px radius) with previews below it. */
-export function OrderImageUploader({ files, onChange, error }: OrderImageUploaderProps) {
+export function OrderImageUploader({
+  files,
+  onChange,
+  error,
+  maxImages: maxImagesProp,
+  compact = false,
+}: OrderImageUploaderProps) {
   const errorId = useId()
   const inputRef = useRef<HTMLInputElement>(null)
   const [dragging, setDragging] = useState(false)
@@ -23,7 +33,8 @@ export function OrderImageUploader({ files, onChange, error }: OrderImageUploade
   const visibleError = rejection ?? error
 
   function addFiles(selected: File[]) {
-    const { maxImages, maxFileSizeMb } = ORDER_IMAGE_RULES
+    const { maxFileSizeMb } = ORDER_IMAGE_RULES
+    const maxImages = maxImagesProp ?? ORDER_IMAGE_RULES.maxImages
     const next = [...files]
     const known = new Set(next.map(signature))
     let message: string | null = null
@@ -82,15 +93,18 @@ export function OrderImageUploader({ files, onChange, error }: OrderImageUploade
           addFiles(Array.from(event.dataTransfer.files))
         }}
         className={cn(
-          'flex min-h-[298px] w-full cursor-pointer flex-col items-center justify-center gap-4 rounded-[15px] bg-card p-[10px] text-center text-foreground outline-none transition-shadow',
+          'flex w-full cursor-pointer flex-col items-center justify-center gap-4 rounded-[15px] bg-card p-[10px] text-center text-foreground outline-none transition-shadow',
+          compact ? 'min-h-[180px] border border-dashed border-border' : 'min-h-[298px]',
           'focus-visible:ring-2 focus-visible:ring-ring',
           dragging && 'ring-2 ring-highlight',
           visibleError && 'ring-2 ring-destructive',
         )}
       >
-        <img src={uploadIcon} width={99} height={99} alt="" aria-hidden="true" />
-        <span className="text-xl leading-[1.45] font-bold sm:text-[27px]">{COPY.dropzoneTitle}</span>
-        <span className="max-w-full text-base leading-[1.45] font-medium sm:text-[19px]">
+        <img src={uploadIcon} width={compact ? 56 : 99} height={compact ? 56 : 99} alt="" aria-hidden="true" />
+        <span className={cn('leading-[1.45] font-bold', compact ? 'text-base' : 'text-xl sm:text-[27px]')}>
+          {COPY.dropzoneTitle}
+        </span>
+        <span className={cn('max-w-full leading-[1.45] font-medium', compact ? 'text-sm' : 'text-base sm:text-[19px]')}>
           {COPY.dropzoneHint}
         </span>
       </button>

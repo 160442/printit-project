@@ -1,10 +1,7 @@
 import { useState, type FormEvent } from 'react'
-import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { Link, useParams } from 'react-router'
 import { getErrorText } from '@/api/errors'
-import { resubmitCustomRequest } from '@/features/services/api/custom-request.api'
-import { MAX_PHOTOS } from '@/features/quote/config'
-import { quoteKeys } from '@/features/quote/api/queryKeys'
+import { ResubmitRequestForm } from '@/features/quote/components/ResubmitRequestForm'
 import { useLiveQuote } from '@/features/quote/hooks/useLiveQuote'
 import { type ShippingAddress } from '@/features/quote/api/quote.live'
 import { Container, PageHeading } from '@/shop/shared/components/layout'
@@ -19,56 +16,6 @@ const FIELDS: Array<{ name: keyof ShippingAddress; label: string; min: number }>
   { name: 'city', label: 'المدينة / المحافظة', min: 2 },
   { name: 'details', label: 'الشارع ورقم البناء', min: 4 },
 ]
-
-/** NEEDS_INFO: the customer completes the details and sends the request back (PATCH multipart). */
-function ResubmitForm({ id }: { id: string }) {
-  const queryClient = useQueryClient()
-  const [description, setDescription] = useState('')
-  const [photos, setPhotos] = useState<File[]>([])
-  const resubmit = useMutation({
-    mutationFn: () =>
-      resubmitCustomRequest(id, {
-        status: 'SUBMITTED',
-        description: description.trim() || undefined,
-        photos,
-      }),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: quoteKeys.request(id) }),
-  })
-
-  return (
-    <form
-      className="pi-card mb-5 max-w-xl space-y-3 p-6 text-sm"
-      onSubmit={(event) => {
-        event.preventDefault()
-        resubmit.mutate()
-      }}
-    >
-      <label className="block space-y-1">
-        <span>الوصف بعد إضافة المعلومات المطلوبة (15 حرفاً على الأقل)</span>
-        <textarea
-          required
-          minLength={15}
-          maxLength={5000}
-          rows={4}
-          className="w-full rounded-md border border-border bg-card p-3"
-          value={description}
-          onChange={(event) => setDescription(event.target.value)}
-        />
-      </label>
-      <label className="block space-y-1">
-        <span>صور إضافية (اختياري، المجموع {MAX_PHOTOS} كحد أقصى)</span>
-        <input
-          type="file"
-          multiple
-          accept="image/jpeg,image/png,image/webp"
-          onChange={(event) => setPhotos(Array.from(event.target.files ?? []))}
-        />
-      </label>
-      {resubmit.isError && <p className="text-destructive" role="alert">{getErrorText(resubmit.error)}</p>}
-      <Button type="submit" disabled={resubmit.isPending}>إعادة إرسال الطلب</Button>
-    </form>
-  )
-}
 
 /** A custom request and its quote, from the real backend. The id is the request id. */
 export function LiveQuotePage() {
@@ -99,10 +46,16 @@ export function LiveQuotePage() {
     return (
       <Container className="pt-10 pb-16">
         <PageHeading
-          title={status === 'REJECTED' ? 'تعذّر تنفيذ الطلب' : 'طلبك قيد المراجعة'}
+          title={
+            status === 'REJECTED'
+              ? 'تعذّر تنفيذ الطلب'
+              : status === 'NEEDS_INFO'
+                ? 'نحتاج منك معلومات إضافية'
+                : 'طلبك قيد المراجعة'
+          }
           description={rejectionReason ?? reviewNote ?? 'سيظهر عرض السعر هنا عند تجهيزه.'}
         />
-        {status === 'NEEDS_INFO' && <ResubmitForm id={id} />}
+        {status === 'NEEDS_INFO' && <ResubmitRequestForm id={id} request={request.data} />}
         <Button render={<Link to="/orders" />}>طلباتي</Button>
       </Container>
     )

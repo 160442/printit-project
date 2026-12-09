@@ -37,7 +37,7 @@ export function NotificationsBell() {
     : { title: 'Notifications', all: 'Mark all read', empty: 'You are all caught up', loading: 'Loading notifications...', error: 'Could not load notifications', order: 'Order', close: 'Close notifications' }
 
   return (
-    <div className="relative">
+    <div className="shrink-0 lg:relative">
       <button
         type="button"
         aria-label={labels.title}
@@ -56,7 +56,7 @@ export function NotificationsBell() {
       {open && (
         <>
           <button aria-label={labels.close} className="fixed inset-0 z-40 cursor-default" onClick={() => setOpen(false)} />
-          <section dir={isArabic ? 'rtl' : 'ltr'} aria-label={labels.title} className="absolute end-0 top-[calc(100%+12px)] z-50 w-[min(92vw,390px)] overflow-hidden rounded-2xl border border-border bg-card shadow-2xl">
+          <section dir={isArabic ? 'rtl' : 'ltr'} aria-label={labels.title} className="absolute end-4 top-full z-50 w-[min(calc(100vw-2rem),390px)] lg:end-0 lg:top-[calc(100%+12px)] overflow-hidden rounded-2xl border border-border bg-card shadow-2xl">
             <div className="flex items-center justify-between border-b border-border px-4 py-4">
               <div className="flex items-center gap-2">
                 <h2 className="text-base font-bold">{labels.title}</h2>
